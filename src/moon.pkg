@@ -1,0 +1,28 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moon3d/camera",
+  "moonbitstack/moon3d/light",
+  "moonbitstack/moon3d/material",
+  "moonbitstack/moon3d/post",
+  "moonbitstack/moon3d/scene",
+  "moonbitstack/moonimage",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonrgba",
+  "moonbitstack/moonwgpu",
+  "moonbitstack/moonwgpu/core",
+  "moonbitstack/moonwgpu/types",
+}
+
+import {
+  "moonbitstack/moonwgpu/hal/memory",
+} for "test"
+
+#cfg(target = "native")
+import {
+  "moonbitlang/core/env",
+  "moonbitstack/moonwgpu/hal/vulkan",
+} for "test"
+
+options(
+  targets: { "moon3d_vulkan_test.mbt": [ "native" ] },
+)

@@ -1,0 +1,74 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moon3d"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moon3d/camera",
+  "moonbitstack/moon3d/light",
+  "moonbitstack/moon3d/material",
+  "moonbitstack/moon3d/post",
+  "moonbitstack/moon3d/scene",
+  "moonbitstack/moonimage/raster",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonrgba",
+  "moonbitstack/moonwgpu",
+  "moonbitstack/moonwgpu/core",
+  "moonbitstack/moonwgpu/types",
+}
+
+// Values
+pub fn cube(size? : Float) -> @scene.Mesh
+
+pub let mesh_pbr_wgsl : String
+
+pub let mesh_toon_wgsl : String
+
+pub fn new_camera(position? : @moonmath.Vec3, target? : @moonmath.Vec3, aspect? : Float) -> @camera.Camera
+
+pub fn new_light_rig(ambient? : @light.AmbientLight, directional? : Array[@light.DirectionalLight]) -> @light.LightRig
+
+pub fn new_post_stack() -> @post.PostStack
+
+pub fn new_scene() -> @scene.Scene
+
+pub fn pbr(albedo? : @moonrgba.Color, metallic? : Float, roughness? : Float) -> @material.PbrMaterial
+
+pub fn plane(size? : Float) -> @scene.Mesh
+
+pub fn quad(width? : Float, height? : Float) -> @scene.Mesh
+
+pub fn toon(albedo? : @moonrgba.Color, bands? : Int32) -> @material.ToonMaterial
+
+pub fn uv_sphere(radius? : Float, stacks? : Int32, slices? : Int32) -> @scene.Mesh
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct RenderStats {
+  draws : Int32
+  triangles : Int32
+  culled_nodes : Int32
+}
+
+pub struct Renderer3D {
+  device : @moonwgpu.Device
+  width : Int32
+  height : Int32
+  format : @types.TextureFormat
+  color_target : @moonwgpu.Texture
+  color_view : @moonwgpu.TextureView
+  depth_target : @moonwgpu.Texture
+  depth_view : @moonwgpu.TextureView
+  uniform_bgl : @moonwgpu.BindGroupLayout
+  pbr_pipeline : @moonwgpu.RenderPipeline
+  toon_pipeline : @moonwgpu.RenderPipeline
+}
+pub fn Renderer3D::new(@moonwgpu.Device, Int32, Int32, format? : @types.TextureFormat) -> Self raise @core.Refused
+pub fn Renderer3D::readback_image(Self, post? : @post.PostStack?) -> @raster.Image raise
+pub fn Renderer3D::readback_rgba(Self, post? : @post.PostStack?) -> Bytes raise @core.Refused
+pub fn Renderer3D::render(Self, @scene.Scene, @camera.Camera, @light.LightRig, clear_color? : @moonrgba.Color) -> RenderStats raise @core.Refused
+
+// Type aliases
+
+// Traits

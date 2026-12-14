@@ -1,0 +1,73 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moon3d/light"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonrgba",
+}
+
+// Values
+pub fn compute_csm_splits(Float, Float, count? : Int32, lambda? : Float, light_dir? : @moonmath.Vec3, focus_center? : @moonmath.Vec3) -> Array[CascadeSplit]
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct AmbientLight {
+  color : @moonrgba.Color
+  intensity : Float
+}
+pub fn AmbientLight::new(color? : @moonrgba.Color, intensity? : Float) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CascadeSplit {
+  near_z : Float
+  far_z : Float
+  light_view_proj : @moonmath.Mat4
+}
+
+#derive(@debug.Debug)
+pub(all) struct DirectionalLight {
+  direction : @moonmath.Vec3
+  color : @moonrgba.Color
+  intensity : Float
+  cast_shadows : Bool
+}
+pub fn DirectionalLight::new(direction? : @moonmath.Vec3, color? : @moonrgba.Color, intensity? : Float, cast_shadows? : Bool) -> Self
+
+#derive(@debug.Debug)
+pub(all) struct LightRig {
+  ambient : AmbientLight
+  directional : Array[DirectionalLight]
+  points : Array[PointLight]
+  spots : Array[SpotLight]
+}
+pub fn LightRig::new(ambient? : AmbientLight, directional? : Array[DirectionalLight], points? : Array[PointLight], spots? : Array[SpotLight]) -> Self
+
+#derive(@debug.Debug)
+pub(all) struct PointLight {
+  position : @moonmath.Vec3
+  color : @moonrgba.Color
+  intensity : Float
+  range : Float
+}
+pub fn PointLight::attenuation(Self, @moonmath.Vec3) -> Float
+pub fn PointLight::new(@moonmath.Vec3, color? : @moonrgba.Color, intensity? : Float, range? : Float) -> Self
+
+#derive(@debug.Debug)
+pub(all) struct SpotLight {
+  position : @moonmath.Vec3
+  direction : @moonmath.Vec3
+  color : @moonrgba.Color
+  intensity : Float
+  range : Float
+  inner_cone : Float
+  outer_cone : Float
+}
+pub fn SpotLight::attenuation(Self, @moonmath.Vec3) -> Float
+pub fn SpotLight::new(@moonmath.Vec3, @moonmath.Vec3, color? : @moonrgba.Color, intensity? : Float, range? : Float, inner_cone? : Float, outer_cone? : Float) -> Self
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,65 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moon3d/material"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonrgba",
+}
+
+// Values
+pub fn evaluate_pbr(PbrMaterial, @moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -> @moonrgba.Color
+
+pub fn evaluate_toon(ToonMaterial, @moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -> @moonrgba.Color
+
+// Errors
+
+// Types and methods
+pub struct CustomMaterial {
+  name : String
+  color : @moonrgba.Color
+  uniforms : FixedArray[Float]
+  shader_fn : (@moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -> @moonrgba.Color
+}
+pub fn CustomMaterial::new(String, @moonrgba.Color, FixedArray[Float], (@moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -> @moonrgba.Color) -> Self
+pub impl Material for CustomMaterial
+
+pub struct MaterialRegistry {
+  entries : Map[String, &Material]
+}
+pub fn MaterialRegistry::get(Self, String) -> &Material?
+pub fn MaterialRegistry::len(Self) -> Int32
+pub fn MaterialRegistry::new() -> Self
+pub fn MaterialRegistry::register(Self, String, &Material) -> Unit
+
+#derive(@debug.Debug)
+pub(all) struct PbrMaterial {
+  albedo : @moonrgba.Color
+  metallic : Float
+  roughness : Float
+  emissive : @moonrgba.Color
+  ao : Float
+}
+pub fn PbrMaterial::new(albedo? : @moonrgba.Color, metallic? : Float, roughness? : Float, emissive? : @moonrgba.Color, ao? : Float) -> Self
+pub impl Material for PbrMaterial
+
+#derive(@debug.Debug)
+pub(all) struct ToonMaterial {
+  albedo : @moonrgba.Color
+  bands : Int32
+  rim_color : @moonrgba.Color
+  rim_power : Float
+  shadow_tint : @moonrgba.Color
+}
+pub fn ToonMaterial::new(albedo? : @moonrgba.Color, bands? : Int32, rim_color? : @moonrgba.Color, rim_power? : Float, shadow_tint? : @moonrgba.Color) -> Self
+pub impl Material for ToonMaterial
+
+// Type aliases
+
+// Traits
+pub(open) trait Material {
+  fn kind_name(Self) -> String
+  fn base_color(Self) -> @moonrgba.Color
+  fn evaluate(Self, @moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -> @moonrgba.Color
+  fn pack_uniforms(Self) -> FixedArray[Float]
+}

@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moon3d/post"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct BloomPass {
+  threshold : Float
+  intensity : Float
+}
+pub fn BloomPass::new(threshold? : Float, intensity? : Float) -> Self
+pub impl PostPass for BloomPass
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FxaaPass {
+  edge_threshold : Float
+}
+pub fn FxaaPass::new(edge_threshold? : Float) -> Self
+pub impl PostPass for FxaaPass
+
+pub struct PostStack {
+  passes : Array[&PostPass]
+}
+pub fn PostStack::len(Self) -> Int32
+pub fn PostStack::new() -> Self
+pub fn PostStack::push(Self, &PostPass) -> Unit
+pub fn PostStack::run(Self, Int32, Int32, Bytes) -> Bytes
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ToneMapOperator {
+  Reinhard
+  AcesFilmic
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ToneMapPass {
+  operator : ToneMapOperator
+  exposure : Float
+}
+pub fn ToneMapPass::new(operator? : ToneMapOperator, exposure? : Float) -> Self
+pub impl PostPass for ToneMapPass
+
+// Type aliases
+
+// Traits
+pub(open) trait PostPass {
+  fn name(Self) -> String
+  fn apply(Self, Int32, Int32, Bytes) -> Bytes
+}

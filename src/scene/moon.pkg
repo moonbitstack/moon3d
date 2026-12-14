@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/math",
+  "moonbitstack/moon3d/camera",
+  "moonbitstack/moon3d/material",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonmath/spatial",
+  "moonbitstack/moonrgba",
+  "moonbitstack/moonsurf/spec",
+}

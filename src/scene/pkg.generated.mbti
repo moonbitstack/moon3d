@@ -1,0 +1,87 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moon3d/scene"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moon3d/camera",
+  "moonbitstack/moon3d/material",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonmath/spatial",
+  "moonbitstack/moonrgba",
+  "moonbitstack/moonsurf/spec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Mesh {
+  vertices : Array[Vertex3D]
+  indices : Array[UInt16]
+  bounds : @moonmath.Aabb3
+}
+pub fn Mesh::cube(size? : Float) -> Self
+pub fn Mesh::new(Array[Vertex3D], Array[UInt16]) -> Self
+pub fn Mesh::plane(size? : Float) -> Self
+pub fn Mesh::quad(width? : Float, height? : Float) -> Self
+pub fn Mesh::triangle_count(Self) -> Int32
+pub fn Mesh::uv_sphere(radius? : Float, stacks? : Int32, slices? : Int32) -> Self
+
+pub struct Scene {
+  nodes : Array[SceneNode]
+  materials : @material.MaterialRegistry
+}
+pub fn Scene::add_node(Self, String, parent? : Int32?, transform? : Transform, mesh? : Mesh?, material_name? : String, visible? : Bool) -> Int32
+pub fn Scene::build_bvh(Self) -> @spatial.Bvh3[Int32]
+pub fn Scene::load_with(Self, &SceneLoader, String) -> Array[Int32] raise
+pub fn Scene::new() -> Self
+pub fn Scene::pick_ray(Self, @moonmath.Ray3, max_t? : Float) -> Array[(Float, Int32)]
+pub fn Scene::to_pass3d(Self, String, @moonmath.Rect, @camera.Camera, clear_color? : @moonrgba.Color, scene_tag? : String) -> @spec.Pass3D
+pub fn Scene::visible_nodes(Self, @moonmath.Frustum) -> Array[Int32]
+pub fn Scene::world_bounds(Self, Int32) -> @moonmath.Aabb3?
+pub fn Scene::world_transform(Self, Int32) -> @moonmath.Mat4
+
+pub struct SceneAsset {
+  meshes : Array[(String, Mesh)]
+  materials : Array[(String, &@material.Material)]
+}
+pub fn SceneAsset::new(meshes? : Array[(String, Mesh)], materials? : Array[(String, &@material.Material)]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SceneNode {
+  id : Int32
+  name : String
+  parent : Int32?
+  mut transform : Transform
+  mut mesh : Mesh?
+  mut material_name : String
+  children : Array[Int32]
+  mut visible : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Transform {
+  position : @moonmath.Vec3
+  rotation : @moonmath.Quat
+  scale : @moonmath.Vec3
+}
+pub fn Transform::from_translation(@moonmath.Vec3) -> Self
+pub fn Transform::identity() -> Self
+pub fn Transform::to_mat4(Self) -> @moonmath.Mat4
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Vertex3D {
+  position : @moonmath.Vec3
+  normal : @moonmath.Vec3
+  uv : @moonmath.Vec2
+}
+pub fn Vertex3D::new(@moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec2) -> Self
+
+// Type aliases
+
+// Traits
+pub(open) trait SceneLoader {
+  fn load_asset(Self, String) -> SceneAsset raise
+}

@@ -1,0 +1,11 @@
+import {
+  "moonbitstack/moon3d",
+  "moonbitstack/moon3d/light",
+  "moonbitstack/moon3d/scene",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonrgba",
+  "moonbitstack/moonwgpu",
+  "moonbitstack/moonwgpu/hal/memory",
+}
+
+pkgtype(kind: "executable")

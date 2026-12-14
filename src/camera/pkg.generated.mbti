@@ -1,0 +1,68 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moon3d/camera"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonmath",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Camera {
+  position : @moonmath.Vec3
+  target : @moonmath.Vec3
+  up : @moonmath.Vec3
+  aspect : Float
+  projection : Projection
+}
+pub fn Camera::forward(Self) -> @moonmath.Vec3
+pub fn Camera::frustum(Self) -> @moonmath.Frustum?
+pub fn Camera::new(position? : @moonmath.Vec3, target? : @moonmath.Vec3, up? : @moonmath.Vec3, aspect? : Float, projection? : Projection) -> Self
+pub fn Camera::projection_matrix(Self) -> @moonmath.Mat4
+pub fn Camera::right(Self) -> @moonmath.Vec3
+pub fn Camera::screen_ray(Self, Float, Float) -> @moonmath.Ray3
+pub fn Camera::up_vector(Self) -> @moonmath.Vec3
+pub fn Camera::view_matrix(Self) -> @moonmath.Mat4
+pub fn Camera::view_projection(Self) -> @moonmath.Mat4
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FirstPersonController {
+  mut position : @moonmath.Vec3
+  mut yaw : Float
+  mut pitch : Float
+  up : @moonmath.Vec3
+}
+pub fn FirstPersonController::forward(Self) -> @moonmath.Vec3
+pub fn FirstPersonController::look(Self, Float, Float) -> Unit
+pub fn FirstPersonController::move_local(Self, Float, Float, Float) -> Unit
+pub fn FirstPersonController::new(position? : @moonmath.Vec3, yaw? : Float, pitch? : Float, up? : @moonmath.Vec3) -> Self
+pub fn FirstPersonController::to_camera(Self, aspect? : Float, projection? : Projection) -> Camera
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OrbitController {
+  mut target : @moonmath.Vec3
+  mut distance : Float
+  mut yaw : Float
+  mut pitch : Float
+  min_distance : Float
+  max_distance : Float
+}
+pub fn OrbitController::new(target? : @moonmath.Vec3, distance? : Float, yaw? : Float, pitch? : Float, min_distance? : Float, max_distance? : Float) -> Self
+pub fn OrbitController::orbit(Self, Float, Float) -> Unit
+pub fn OrbitController::pan(Self, Float, Float) -> Unit
+pub fn OrbitController::to_camera(Self, aspect? : Float, projection? : Projection) -> Camera
+pub fn OrbitController::zoom(Self, Float) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Projection {
+  Perspective(fov_y~ : Float, near~ : Float, far~ : Float)
+  Orthographic(half_height~ : Float, near~ : Float, far~ : Float)
+}
+
+// Type aliases
+
+// Traits
