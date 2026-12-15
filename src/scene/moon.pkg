@@ -3,6 +3,7 @@ import {
   "moonbitlang/core/math",
   "moonbitstack/moon3d/camera",
   "moonbitstack/moon3d/material",
+  "moonbitstack/moongltf",
   "moonbitstack/moonmath",
   "moonbitstack/moonmath/spatial",
   "moonbitstack/moonrgba",

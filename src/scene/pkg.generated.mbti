@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/debug",
   "moonbitstack/moon3d/camera",
   "moonbitstack/moon3d/material",
+  "moonbitstack/moongltf",
   "moonbitstack/moonmath",
   "moonbitstack/moonmath/spatial",
   "moonbitstack/moonrgba",
@@ -12,10 +13,18 @@ import {
 }
 
 // Values
+pub fn mesh_from_gltf(@moongltf.Gltf, Int32) -> Mesh raise
 
 // Errors
 
 // Types and methods
+pub struct GltfSceneLoader {
+  sources : Map[String, Bytes]
+}
+pub fn GltfSceneLoader::new() -> Self
+pub fn GltfSceneLoader::register(Self, String, Bytes) -> Unit
+pub impl SceneLoader for GltfSceneLoader
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Mesh {
   vertices : Array[Vertex3D]
@@ -35,6 +44,8 @@ pub struct Scene {
 }
 pub fn Scene::add_node(Self, String, parent? : Int32?, transform? : Transform, mesh? : Mesh?, material_name? : String, visible? : Bool) -> Int32
 pub fn Scene::build_bvh(Self) -> @spatial.Bvh3[Int32]
+pub fn Scene::from_glb(BytesView) -> Self raise
+pub fn Scene::from_gltf(@moongltf.Gltf) -> Self raise
 pub fn Scene::load_with(Self, &SceneLoader, String) -> Array[Int32] raise
 pub fn Scene::new() -> Self
 pub fn Scene::pick_ray(Self, @moonmath.Ray3, max_t? : Float) -> Array[(Float, Int32)]
