@@ -36,11 +36,11 @@ test "Mesh primitives and Scene BVH culling and picking" {
   )
   let child = scene.add_node(
     "cube",
-    parent=Some(parent),
+    parent~,
     transform=@scene.Transform::from_translation(
       @moonmath.Vec3::new(0.0F, 0.0F, -2.0F),
     ),
-    mesh=Some(cube),
+    mesh=cube,
   )
   let cam = @camera.Camera::new(
     position=@moonmath.Vec3::new(0.0F, 0.0F, 5.0F),

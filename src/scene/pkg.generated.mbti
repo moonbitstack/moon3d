@@ -42,7 +42,7 @@ pub struct Scene {
   nodes : Array[SceneNode]
   materials : @material.MaterialRegistry
 }
-pub fn Scene::add_node(Self, String, parent? : Int32?, transform? : Transform, mesh? : Mesh?, material_name? : String, visible? : Bool) -> Int32
+pub fn Scene::add_node(Self, String, parent? : Int32, transform? : Transform, mesh? : Mesh, material_name? : String, visible? : Bool) -> Int32
 pub fn Scene::build_bvh(Self) -> @spatial.Bvh3[Int32]
 pub fn Scene::from_glb(BytesView) -> Self raise
 pub fn Scene::from_gltf(@moongltf.Gltf) -> Self raise

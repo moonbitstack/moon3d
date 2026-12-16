@@ -300,9 +300,9 @@ pub fn Scene::new() -> Scene {
 pub fn Scene::add_node(
   self : Scene,
   name : String,
-  parent~ : Int32? = None,
+  parent? : Int32,
   transform~ : Transform = Transform::identity(),
-  mesh~ : Mesh? = None,
+  mesh? : Mesh,
   material_name~ : String = "default",
   visible~ : Bool = true,
 ) -> Int32 {
@@ -454,7 +454,7 @@ pub fn Scene::load_with(
     } else {
       "default"
     }
-    ids.push(self.add_node(name, mesh=Some(mesh), material_name=mat_name))
+    ids.push(self.add_node(name, mesh~, material_name=mat_name))
   }
   ids
 }

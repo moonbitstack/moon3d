@@ -291,9 +291,9 @@ fn mount_gltf_node(
   }
   let id = scene.add_node(
     name,
-    parent~,
+    parent?,
     transform=node_transform(gnode),
-    mesh~,
+    mesh?,
     material_name=mat_name,
   )
   for child in gnode.children {

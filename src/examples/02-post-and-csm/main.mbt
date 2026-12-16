@@ -8,14 +8,14 @@ fn main {
   let splits = @light.compute_csm_splits(0.1F, 80.0F, count=4)
 
   let scene = @moon3d.new_scene()
-  ignore(scene.add_node("ground", mesh=Some(@moon3d.plane(size=12.0F))))
+  ignore(scene.add_node("ground", mesh=@moon3d.plane(size=12.0F)))
   ignore(
     scene.add_node(
       "box",
       transform=@scene.Transform::from_translation(
         @moonmath.Vec3::new(0.0F, 0.5F, 0.0F),
       ),
-      mesh=Some(@moon3d.cube(size=1.0F)),
+      mesh=@moon3d.cube(size=1.0F),
     ),
   )
 
@@ -30,6 +30,6 @@ fn main {
   stack.push(@post.BloomPass::new())
   stack.push(@post.ToneMapPass::new())
   stack.push(@post.FxaaPass::new())
-  let img = try! renderer.readback_image(post=Some(stack))
+  let img = try! renderer.readback_image(post=stack)
   println("csm_splits=\{splits.length()} image=\{img.width}x\{img.height}")
 }

@@ -583,7 +583,7 @@ pub fn Renderer3D::render(
 /// optionally applying a `PostStack`.
 pub fn Renderer3D::readback_rgba(
   self : Renderer3D,
-  post~ : @post.PostStack? = None,
+  post? : @post.PostStack,
 ) -> Bytes raise @core.Refused {
   let row_bytes = self.width * 4
   let aligned_row = (row_bytes + 255) / 256 * 256
@@ -629,9 +629,9 @@ pub fn Renderer3D::readback_rgba(
 /// Read back the rendered frame as a `@moonimage.Image`.
 pub fn Renderer3D::readback_image(
   self : Renderer3D,
-  post~ : @post.PostStack? = None,
+  post? : @post.PostStack,
 ) -> @moonimage.Image raise {
-  let rgba = self.readback_rgba(post~)
+  let rgba = self.readback_rgba(post?)
   @moonimage.Image::of(
     self.width,
     self.height,

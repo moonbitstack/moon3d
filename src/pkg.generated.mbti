@@ -65,8 +65,8 @@ pub struct Renderer3D {
   toon_pipeline : @moonwgpu.RenderPipeline
 }
 pub fn Renderer3D::new(@moonwgpu.Device, Int32, Int32, format? : @types.TextureFormat) -> Self raise @core.Refused
-pub fn Renderer3D::readback_image(Self, post? : @post.PostStack?) -> @raster.Image raise
-pub fn Renderer3D::readback_rgba(Self, post? : @post.PostStack?) -> Bytes raise @core.Refused
+pub fn Renderer3D::readback_image(Self, post? : @post.PostStack) -> @raster.Image raise
+pub fn Renderer3D::readback_rgba(Self, post? : @post.PostStack) -> Bytes raise @core.Refused
 pub fn Renderer3D::render(Self, @scene.Scene, @camera.Camera, @light.LightRig, clear_color? : @moonrgba.Color) -> RenderStats raise @core.Refused
 
 // Type aliases

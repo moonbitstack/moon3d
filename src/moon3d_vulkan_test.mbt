@@ -56,7 +56,7 @@ test "Renderer3D live Vulkan depth occlusion and PBR+Toon shading" {
       transform=@scene.Transform::from_translation(
         @moonmath.Vec3::new(0.0F, 0.0F, -2.5F),
       ),
-      mesh=Some(@moon3d.cube(size=1.2F)),
+      mesh=@moon3d.cube(size=1.2F),
       material_name="red_pbr",
     ),
   )
@@ -66,7 +66,7 @@ test "Renderer3D live Vulkan depth occlusion and PBR+Toon shading" {
       transform=@scene.Transform::from_translation(
         @moonmath.Vec3::new(0.0F, 0.0F, -5.0F),
       ),
-      mesh=Some(@moon3d.uv_sphere(radius=2.2F, stacks=10, slices=20)),
+      mesh=@moon3d.uv_sphere(radius=2.2F, stacks=10, slices=20),
       material_name="blue_toon",
     ),
   )

@@ -20,4 +20,4 @@ Use `moonbitstack/moon3d` when rendering 3D meshes, managing hierarchical scenes
 
 1. Create a `Scene` with `new_scene()`, register materials on `scene.materials`, and attach nodes with `scene.add_node(...)`.
 2. Build a `Camera` (or `OrbitController` / `FirstPersonController`) and `LightRig`.
-3. Create `Renderer3D::new(device, width, height)`, call `renderer.render(scene, cam, lights)`, and read back via `renderer.readback_rgba(post=Some(stack))` or `renderer.readback_image(post=Some(stack))`.
+3. Create `Renderer3D::new(device, width, height)`, call `renderer.render(scene, cam, lights)`, and read back via `renderer.readback_rgba(post=stack)` or `renderer.readback_image(post=stack)`.

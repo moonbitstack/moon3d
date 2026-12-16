@@ -17,7 +17,7 @@ fn demo(device : @moonwgpu.Device) -> Unit {
     scene.add_node(
       "cube",
       transform=@scene.Transform::from_translation(@moonmath.Vec3::new(0.0F, 0.0F, -2.0F)),
-      mesh=Some(@moon3d.cube(size=1.2F)),
+      mesh=@moon3d.cube(size=1.2F),
       material_name="gold",
     ),
   )

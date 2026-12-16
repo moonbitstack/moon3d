@@ -24,7 +24,7 @@ test "Renderer3D renders PBR and Toon scene on memory HAL and validates WGSL" {
       transform=@scene.Transform::from_translation(
         @moonmath.Vec3::new(0.0F, 0.0F, -2.0F),
       ),
-      mesh=Some(@moon3d.cube(size=1.0F)),
+      mesh=@moon3d.cube(size=1.0F),
       material_name="red_pbr",
     ),
   )
@@ -34,7 +34,7 @@ test "Renderer3D renders PBR and Toon scene on memory HAL and validates WGSL" {
       transform=@scene.Transform::from_translation(
         @moonmath.Vec3::new(0.0F, 0.0F, -4.0F),
       ),
-      mesh=Some(@moon3d.uv_sphere(radius=1.5F, stacks=6, slices=12)),
+      mesh=@moon3d.uv_sphere(radius=1.5F, stacks=6, slices=12),
       material_name="blue_toon",
     ),
   )
@@ -45,7 +45,7 @@ test "Renderer3D renders PBR and Toon scene on memory HAL and validates WGSL" {
       transform=@scene.Transform::from_translation(
         @moonmath.Vec3::new(0.0F, 0.0F, 20.0F),
       ),
-      mesh=Some(@moon3d.cube(size=1.0F)),
+      mesh=@moon3d.cube(size=1.0F),
       material_name="red_pbr",
     ),
   )
@@ -63,7 +63,7 @@ test "Renderer3D renders PBR and Toon scene on memory HAL and validates WGSL" {
 
   let post = @moon3d.new_post_stack()
   post.push(@post.ToneMapPass::new())
-  let img = try! renderer.readback_image(post=Some(post))
+  let img = try! renderer.readback_image(post~)
   assert_eq(img.width, 64)
   assert_eq(img.height, 48)
 
