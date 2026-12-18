@@ -221,6 +221,7 @@ pub struct Renderer3D {
 }
 
 ///|
+/// Creates an offscreen colour and depth target at `width` × `height` and compiles the PBR and Toon pipelines.
 pub fn Renderer3D::new(
   device : @moonwgpu.Device,
   width : Int32,

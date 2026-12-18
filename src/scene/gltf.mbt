@@ -381,11 +381,13 @@ pub struct GltfSceneLoader {
 }
 
 ///|
+/// Creates an empty loader; sources are registered by name before loading.
 pub fn GltfSceneLoader::new() -> GltfSceneLoader {
   { sources: Map([]), }
 }
 
 ///|
+/// Adds the bytes of one glTF JSON or GLB source under `source`.
 pub fn GltfSceneLoader::register(
   self : GltfSceneLoader,
   uri : String,

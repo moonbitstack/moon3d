@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
+/// Clamps a Toon band count into the proved range 2..16.
 pub fn clamp_toon_bands(
   bands : Int32,
 ) -> Int32 where {
@@ -17,6 +18,7 @@ pub fn clamp_toon_bands(
 }
 
 ///|
+/// Returns the next cascade far plane, proved strictly greater than `prev_far`.
 pub fn next_cascade_far(
   prev_far : Int32,
   span : Int32,
@@ -31,6 +33,7 @@ pub fn next_cascade_far(
 }
 
 ///|
+/// Clamps a visible node count into the proved range 0..total.
 pub fn cull_count_bound(
   visible : Int32,
   total : Int32,
@@ -46,6 +49,7 @@ pub fn cull_count_bound(
 }
 
 ///|
+/// Clamps a viewport dimension into the proved range 1..16384.
 pub fn safe_viewport_dim(
   dim : Int32,
 ) -> Int32 where {

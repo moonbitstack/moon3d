@@ -11,6 +11,7 @@ pub(all) struct Vertex3D {
 }
 
 ///|
+/// Creates an interleaved vertex from position, normal and UV.
 pub fn Vertex3D::new(
   position : @moonmath.Vec3,
   normal : @moonmath.Vec3,
@@ -29,6 +30,7 @@ pub(all) struct Mesh {
 }
 
 ///|
+/// Builds an indexed mesh and computes its local AABB from the vertices.
 pub fn Mesh::new(vertices : Array[Vertex3D], indices : Array[UInt16]) -> Mesh {
   let pts = FixedArray::makei(vertices.length(), fn(i) { vertices[i].position })
   let bounds = match @moonmath.Aabb3::from_points(pts) {
@@ -39,6 +41,7 @@ pub fn Mesh::new(vertices : Array[Vertex3D], indices : Array[UInt16]) -> Mesh {
 }
 
 ///|
+/// Number of triangles in the index buffer.
 pub fn Mesh::triangle_count(self : Mesh) -> Int32 {
   self.indices.length() / 3
 }
@@ -244,6 +247,7 @@ pub(all) struct Transform {
 }
 
 ///|
+/// Identity TRS transform.
 pub fn Transform::identity() -> Transform {
   {
     position: @moonmath.Vec3::zero(),
@@ -253,6 +257,7 @@ pub fn Transform::identity() -> Transform {
 }
 
 ///|
+/// Transform with only a translation and unit rotation and scale.
 pub fn Transform::from_translation(position : @moonmath.Vec3) -> Transform {
   {
     position,
@@ -262,6 +267,7 @@ pub fn Transform::from_translation(position : @moonmath.Vec3) -> Transform {
 }
 
 ///|
+/// Converts the TRS transform into a 4×4 matrix.
 pub fn Transform::to_mat4(self : Transform) -> @moonmath.Mat4 {
   @moonmath.Affine3::from_trs(
     @moonmath.Trs::new(self.position, self.rotation, self.scale),
@@ -290,6 +296,7 @@ pub struct Scene {
 }
 
 ///|
+/// Creates an empty scene with a default PBR material registered.
 pub fn Scene::new() -> Scene {
   let materials = @material.MaterialRegistry::new()
   materials.register("default", @material.PbrMaterial::new())
@@ -297,6 +304,7 @@ pub fn Scene::new() -> Scene {
 }
 
 ///|
+/// Adds a node under an optional parent and returns its id; a parent must name an earlier id.
 pub fn Scene::add_node(
   self : Scene,
   name : String,
@@ -326,6 +334,7 @@ pub fn Scene::add_node(
 }
 
 ///|
+/// World matrix of a node, composing every parent's local transform.
 pub fn Scene::world_transform(self : Scene, id : Int32) -> @moonmath.Mat4 {
   if id < 0 || id >= self.nodes.length() {
     return @moonmath.Mat4::identity()
@@ -339,6 +348,7 @@ pub fn Scene::world_transform(self : Scene, id : Int32) -> @moonmath.Mat4 {
 }
 
 ///|
+/// World-space AABB of a node's mesh, or None for nodes without geometry.
 pub fn Scene::world_bounds(self : Scene, id : Int32) -> @moonmath.Aabb3? {
   if id < 0 || id >= self.nodes.length() {
     return None
@@ -350,6 +360,7 @@ pub fn Scene::world_bounds(self : Scene, id : Int32) -> @moonmath.Aabb3? {
 }
 
 ///|
+/// Builds a Bvh3 over the world bounds of every visible mesh node.
 pub fn Scene::build_bvh(self : Scene) -> @spatial.Bvh3[Int32] {
   let entries : Array[(@moonmath.Aabb3, Int32)] = []
   for i = 0; i < self.nodes.length(); i = i + 1 {
@@ -422,6 +433,7 @@ pub struct SceneAsset {
 }
 
 ///|
+/// Creates a loader result from named meshes and named materials.
 pub fn SceneAsset::new(
   meshes~ : Array[(String, Mesh)] = [],
   materials~ : Array[(String, &@material.Material)] = [],

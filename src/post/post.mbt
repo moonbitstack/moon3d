@@ -37,6 +37,7 @@ pub(all) struct ToneMapPass {
 }
 
 ///|
+/// Creates an exposure and tone-mapping pass using Reinhard or ACES filmic.
 pub fn ToneMapPass::new(
   operator~ : ToneMapOperator = ToneMapOperator::AcesFilmic,
   exposure~ : Float = 1.0F,
@@ -102,6 +103,7 @@ pub(all) struct BloomPass {
 }
 
 ///|
+/// Creates a separable highlight bloom pass with a threshold and intensity.
 pub fn BloomPass::new(
   threshold~ : Float = 0.75F,
   intensity~ : Float = 0.35F,
@@ -184,6 +186,7 @@ pub(all) struct FxaaPass {
 }
 
 ///|
+/// Creates an FXAA pass blending pixels along luma edges below `edge_threshold`.
 pub fn FxaaPass::new(edge_threshold~ : Float = 0.125F) -> FxaaPass {
   { edge_threshold, }
 }
@@ -254,21 +257,25 @@ pub struct PostStack {
 }
 
 ///|
+/// Creates an empty stack of post-processing passes.
 pub fn PostStack::new() -> PostStack {
   { passes: [], }
 }
 
 ///|
+/// Appends a pass to the end of the stack.
 pub fn PostStack::push(self : PostStack, pass : &PostPass) -> Unit {
   self.passes.push(pass)
 }
 
 ///|
+/// Number of passes in the stack.
 pub fn PostStack::len(self : PostStack) -> Int32 {
   self.passes.length()
 }
 
 ///|
+/// Runs every pass in order over a tightly packed RGBA8 buffer and returns the result.
 pub fn PostStack::run(
   self : PostStack,
   width : Int32,

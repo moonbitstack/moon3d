@@ -21,6 +21,7 @@ pub(all) struct Camera {
 }
 
 ///|
+/// Creates a camera looking from `position` at `target`; the default projection is perspective.
 pub fn Camera::new(
   position~ : @moonmath.Vec3 = @moonmath.Vec3::new(0.0F, 0.0F, 5.0F),
   target~ : @moonmath.Vec3 = @moonmath.Vec3::zero(),
@@ -37,6 +38,7 @@ pub fn Camera::new(
 }
 
 ///|
+/// Unit direction the camera looks along, from position towards target.
 pub fn Camera::forward(self : Camera) -> @moonmath.Vec3 {
   let diff = self.target - self.position
   if diff.length_squared() <= 1.0e-12F {
@@ -47,6 +49,7 @@ pub fn Camera::forward(self : Camera) -> @moonmath.Vec3 {
 }
 
 ///|
+/// Unit vector pointing to the camera's right.
 pub fn Camera::right(self : Camera) -> @moonmath.Vec3 {
   let f = self.forward()
   let up_n = if self.up.length_squared() <= 1.0e-12F {
@@ -63,16 +66,19 @@ pub fn Camera::right(self : Camera) -> @moonmath.Vec3 {
 }
 
 ///|
+/// Unit up vector orthogonal to the view direction.
 pub fn Camera::up_vector(self : Camera) -> @moonmath.Vec3 {
   self.right().cross(self.forward()).normalize()
 }
 
 ///|
+/// View matrix transforming world space into camera space.
 pub fn Camera::view_matrix(self : Camera) -> @moonmath.Mat4 {
   @moonmath.Mat4::look_at(self.position, self.target, self.up)
 }
 
 ///|
+/// Projection matrix mapping camera space to the 0..1 depth range.
 pub fn Camera::projection_matrix(self : Camera) -> @moonmath.Mat4 {
   match self.projection {
     Perspective(fov_y~, near~, far~) =>
@@ -92,11 +98,13 @@ pub fn Camera::projection_matrix(self : Camera) -> @moonmath.Mat4 {
 }
 
 ///|
+/// Combined projection times view matrix.
 pub fn Camera::view_projection(self : Camera) -> @moonmath.Mat4 {
   self.projection_matrix() * self.view_matrix()
 }
 
 ///|
+/// Six-plane frustum of the camera, or None when the matrix is degenerate.
 pub fn Camera::frustum(self : Camera) -> @moonmath.Frustum? {
   @moonmath.Frustum::from_matrix(self.view_projection())
 }
@@ -144,6 +152,7 @@ pub(all) struct OrbitController {
 }
 
 ///|
+/// Creates an orbit controller around `target`; distance is clamped to the given bounds.
 pub fn OrbitController::new(
   target~ : @moonmath.Vec3 = @moonmath.Vec3::zero(),
   distance~ : Float = 5.0F,
@@ -165,6 +174,7 @@ pub fn OrbitController::new(
 }
 
 ///|
+/// Adds yaw and pitch deltas; pitch is clamped to ±1.5 radians.
 pub fn OrbitController::orbit(
   self : OrbitController,
   d_yaw : Float,
@@ -175,6 +185,7 @@ pub fn OrbitController::orbit(
 }
 
 ///|
+/// Moves the eye by `delta` metres, clamped to the distance bounds.
 pub fn OrbitController::zoom(self : OrbitController, delta : Float) -> Unit {
   self.distance = clamp_f(
     self.distance + delta,
@@ -184,6 +195,7 @@ pub fn OrbitController::zoom(self : OrbitController, delta : Float) -> Unit {
 }
 
 ///|
+/// Slides the orbit target across the camera's right/up plane.
 pub fn OrbitController::pan(
   self : OrbitController,
   dx : Float,
@@ -194,6 +206,7 @@ pub fn OrbitController::pan(
 }
 
 ///|
+/// Builds the camera for the current target, distance, yaw and pitch.
 pub fn OrbitController::to_camera(
   self : OrbitController,
   aspect~ : Float = 16.0F / 9.0F,
@@ -232,6 +245,7 @@ pub(all) struct FirstPersonController {
 }
 
 ///|
+/// Creates a free-fly controller at `position`; yaw 0 faces -Z.
 pub fn FirstPersonController::new(
   position~ : @moonmath.Vec3 = @moonmath.Vec3::new(0.0F, 1.6F, 5.0F),
   yaw~ : Float = 0.0F,
@@ -242,6 +256,7 @@ pub fn FirstPersonController::new(
 }
 
 ///|
+/// Adds yaw and pitch deltas; pitch is clamped to ±1.5 radians.
 pub fn FirstPersonController::look(
   self : FirstPersonController,
   d_yaw : Float,
@@ -252,6 +267,7 @@ pub fn FirstPersonController::look(
 }
 
 ///|
+/// Unit direction the controller faces from its yaw and pitch.
 pub fn FirstPersonController::forward(
   self : FirstPersonController,
 ) -> @moonmath.Vec3 {
@@ -263,6 +279,7 @@ pub fn FirstPersonController::forward(
 }
 
 ///|
+/// Moves the controller along its own forward, right and up axes.
 pub fn FirstPersonController::move_local(
   self : FirstPersonController,
   forward_amt : Float,
@@ -278,6 +295,7 @@ pub fn FirstPersonController::move_local(
 }
 
 ///|
+/// Builds a camera at the controller position looking along its forward vector.
 pub fn FirstPersonController::to_camera(
   self : FirstPersonController,
   aspect~ : Float = 16.0F / 9.0F,

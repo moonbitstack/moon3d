@@ -12,6 +12,7 @@ pub(all) struct DirectionalLight {
 }
 
 ///|
+/// Creates a directional light with a normalised direction, colour, intensity and shadow flag.
 pub fn DirectionalLight::new(
   direction~ : @moonmath.Vec3 = @moonmath.Vec3::new(-0.4F, -1.0F, -0.3F),
   color~ : @moonrgba.Color = @moonrgba.Color::rgb(255, 250, 240),
@@ -33,6 +34,7 @@ pub(all) struct PointLight {
 }
 
 ///|
+/// Creates a point light with inverse-square falloff and a finite range window.
 pub fn PointLight::new(
   position : @moonmath.Vec3,
   color~ : @moonrgba.Color = @moonrgba.Color::rgb(255, 255, 255),
@@ -52,6 +54,7 @@ pub fn PointLight::new(
 }
 
 ///|
+/// Windowed inverse-square attenuation at a world point; zero outside `range`.
 pub fn PointLight::attenuation(
   self : PointLight,
   world_pos : @moonmath.Vec3,
@@ -81,6 +84,7 @@ pub(all) struct SpotLight {
 }
 
 ///|
+/// Creates a spot light from position and direction with a smooth inner/outer cone.
 pub fn SpotLight::new(
   position : @moonmath.Vec3,
   direction : @moonmath.Vec3,
@@ -112,6 +116,7 @@ pub fn SpotLight::new(
 }
 
 ///|
+/// Attenuation at a world point combining range falloff with the cone window.
 pub fn SpotLight::attenuation(
   self : SpotLight,
   world_pos : @moonmath.Vec3,
@@ -148,6 +153,7 @@ pub(all) struct AmbientLight {
 }
 
 ///|
+/// Creates an ambient fill light with a colour and intensity.
 pub fn AmbientLight::new(
   color~ : @moonrgba.Color = @moonrgba.Color::rgb(120, 140, 180),
   intensity~ : Float = 0.25F,
@@ -221,6 +227,7 @@ pub(all) struct LightRig {
 }
 
 ///|
+/// Creates a light rig; the default directional array holds one key light.
 pub fn LightRig::new(
   ambient~ : AmbientLight = AmbientLight::new(),
   directional~ : Array[DirectionalLight] = [DirectionalLight::new()],

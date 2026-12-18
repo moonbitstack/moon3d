@@ -57,6 +57,7 @@ pub(all) struct PbrMaterial {
 }
 
 ///|
+/// Creates a PBR material; roughness is clamped to 0.04..1 and metallic and ao to 0..1.
 pub fn PbrMaterial::new(
   albedo~ : @moonrgba.Color = @moonrgba.Color::rgb(220, 220, 225),
   metallic~ : Float = 0.0F,
@@ -78,6 +79,7 @@ pub fn PbrMaterial::new(
 }
 
 ///|
+/// Evaluates the metallic-roughness PBR model for one surface point and light.
 pub fn evaluate_pbr(
   mat : PbrMaterial,
   normal : @moonmath.Vec3,
@@ -174,6 +176,7 @@ pub(all) struct ToonMaterial {
 }
 
 ///|
+/// Creates a Toon material; bands are clamped to at least 2 and rim power to at least 0.5.
 pub fn ToonMaterial::new(
   albedo~ : @moonrgba.Color = @moonrgba.Color::rgb(90, 175, 245),
   bands~ : Int32 = 3,
@@ -199,6 +202,7 @@ pub fn ToonMaterial::new(
 }
 
 ///|
+/// Evaluates the quantised Toon ramp with rim highlight for one surface point and light.
 pub fn evaluate_toon(
   mat : ToonMaterial,
   normal : @moonmath.Vec3,
@@ -275,6 +279,7 @@ pub struct CustomMaterial {
 }
 
 ///|
+/// Creates a custom material from a name, base colour, uniform floats and a shading closure.
 pub fn CustomMaterial::new(
   name : String,
   color : @moonrgba.Color,
@@ -317,11 +322,13 @@ pub struct MaterialRegistry {
 }
 
 ///|
+/// Creates an empty material registry.
 pub fn MaterialRegistry::new() -> MaterialRegistry {
   { entries: Map([]), }
 }
 
 ///|
+/// Binds a material to a name, replacing any existing binding.
 pub fn MaterialRegistry::register(
   self : MaterialRegistry,
   name : String,
@@ -331,6 +338,7 @@ pub fn MaterialRegistry::register(
 }
 
 ///|
+/// Returns the material bound to `name`, if any.
 pub fn MaterialRegistry::get(
   self : MaterialRegistry,
   name : String,
@@ -339,6 +347,7 @@ pub fn MaterialRegistry::get(
 }
 
 ///|
+/// Number of registered material names.
 pub fn MaterialRegistry::len(self : MaterialRegistry) -> Int32 {
   self.entries.length()
 }
