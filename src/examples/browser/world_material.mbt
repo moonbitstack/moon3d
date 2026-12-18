@@ -248,4 +248,3 @@ fn register_materials(store : Studio, scene : @scene.Scene) -> Unit {
     }
   }
 }
-

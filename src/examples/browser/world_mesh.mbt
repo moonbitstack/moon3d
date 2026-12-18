@@ -180,4 +180,3 @@ fn mesh_disc(radius : Float, segs : Int32) -> @scene.Mesh {
   }
   @scene.Mesh::new(verts, idx)
 }
-

@@ -620,4 +620,3 @@ fn build_materials_station(
     ),
   )
 }
-
