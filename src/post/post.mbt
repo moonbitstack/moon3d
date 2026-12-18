@@ -14,6 +14,20 @@ fn clamp_byte(v : Float) -> Byte {
 }
 
 ///|
+/// On JavaScript, `FixedArray[Byte]` is a plain Array of numbers while `Bytes`
+/// is a Uint8Array; the built-in copy is a checked scalar loop, so for frames
+/// of a few million pixels it is worth handing the conversion to the host.
+#cfg(target="js")
+extern "js" fn bytes_from_fixedarray(arr : FixedArray[Byte]) -> Bytes =
+  #| (a) => Uint8Array.from(a)
+
+///|
+#cfg(not(target="js"))
+fn bytes_from_fixedarray(arr : FixedArray[Byte]) -> Bytes {
+  Bytes::from_array(arr)
+}
+
+///|
 /// Open post-processing pass contract operating on tightly-packed RGBA8 buffers.
 pub(open) trait PostPass {
   fn name(Self) -> String
@@ -80,18 +94,22 @@ pub impl PostPass for ToneMapPass with fn apply(self, width, height, rgba) {
   if rgba.length() < expected {
     return rgba
   }
+  // An 8-bit input lands on one of 256 values, so the whole exposure and
+  // operator chain folds into a lookup table built once per pass.
+  let lut = FixedArray::make(256, b'\x00')
+  for v in 0..<256 {
+    let x = Float::from_int(v) / 255.0F * self.exposure
+    lut[v] = clamp_byte(tonemap_channel(x, self.operator) * 255.0F)
+  }
   let buf = FixedArray::make(expected, b'\x00')
   for i = 0; i < width * height; i = i + 1 {
     let base = i * 4
-    let r = Float::from_int(rgba[base].to_int()) / 255.0F * self.exposure
-    let g = Float::from_int(rgba[base + 1].to_int()) / 255.0F * self.exposure
-    let b = Float::from_int(rgba[base + 2].to_int()) / 255.0F * self.exposure
-    buf[base] = clamp_byte(tonemap_channel(r, self.operator) * 255.0F)
-    buf[base + 1] = clamp_byte(tonemap_channel(g, self.operator) * 255.0F)
-    buf[base + 2] = clamp_byte(tonemap_channel(b, self.operator) * 255.0F)
-    buf[base + 3] = rgba[base + 3]
+    buf.unsafe_set(base, lut.unsafe_get(rgba.unsafe_get(base).to_int()))
+    buf.unsafe_set(base + 1, lut.unsafe_get(rgba.unsafe_get(base + 1).to_int()))
+    buf.unsafe_set(base + 2, lut.unsafe_get(rgba.unsafe_get(base + 2).to_int()))
+    buf.unsafe_set(base + 3, rgba.unsafe_get(base + 3))
   }
-  Bytes::from_array(buf)
+  bytes_from_fixedarray(buf)
 }
 
 ///|
@@ -117,65 +135,171 @@ pub impl PostPass for BloomPass with fn name(_self) {
 }
 
 ///|
+
+///|
+/// One border pixel of the bloom box filter, where the window is clipped.
+fn bloom_border_pixel(
+  bright : FixedArray[Float],
+  rgba : Bytes,
+  out : FixedArray[Byte],
+  width : Int32,
+  height : Int32,
+  x : Int32,
+  y : Int32,
+  intensity : Float,
+) -> Unit {
+  let y0 = if y > 0 { y - 1 } else { 0 }
+  let y1 = if y + 1 < height { y + 1 } else { height - 1 }
+  let x0 = if x > 0 { x - 1 } else { 0 }
+  let x1 = if x + 1 < width { x + 1 } else { width - 1 }
+  let mut sr = 0.0F
+  let mut sg = 0.0F
+  let mut sb = 0.0F
+  let mut cnt = 0
+  for ny in y0..<=y1 {
+    for nx in x0..<=x1 {
+      let nidx = (ny * width + nx) * 3
+      sr = sr + bright.unsafe_get(nidx)
+      sg = sg + bright.unsafe_get(nidx + 1)
+      sb = sb + bright.unsafe_get(nidx + 2)
+      cnt = cnt + 1
+    }
+  }
+  let k = intensity * 255.0F / Float::from_int(cnt)
+  let base = (y * width + x) * 4
+  out.unsafe_set(
+    base,
+    clamp_byte(Float::from_int(rgba.unsafe_get(base).to_int()) + sr * k),
+  )
+  out.unsafe_set(
+    base + 1,
+    clamp_byte(Float::from_int(rgba.unsafe_get(base + 1).to_int()) + sg * k),
+  )
+  out.unsafe_set(
+    base + 2,
+    clamp_byte(Float::from_int(rgba.unsafe_get(base + 2).to_int()) + sb * k),
+  )
+  out.unsafe_set(base + 3, rgba.unsafe_get(base + 3))
+}
+
+///|
 pub impl PostPass for BloomPass with fn apply(self, width, height, rgba) {
   let expected = width * height * 4
   if rgba.length() < expected || width <= 0 || height <= 0 {
     return rgba
   }
   let bright = FixedArray::make(width * height * 3, 0.0F)
+  let inv_range = 1.0F / (1.0F - self.threshold + 1.0e-4F)
   for y = 0; y < height; y = y + 1 {
     for x = 0; x < width; x = x + 1 {
       let idx = y * width + x
       let base = idx * 4
-      let r = Float::from_int(rgba[base].to_int()) / 255.0F
-      let g = Float::from_int(rgba[base + 1].to_int()) / 255.0F
-      let b = Float::from_int(rgba[base + 2].to_int()) / 255.0F
+      let r = Float::from_int(rgba.unsafe_get(base).to_int()) / 255.0F
+      let g = Float::from_int(rgba.unsafe_get(base + 1).to_int()) / 255.0F
+      let b = Float::from_int(rgba.unsafe_get(base + 2).to_int()) / 255.0F
       let lum = 0.2126F * r + 0.7152F * g + 0.0722F * b
       if lum > self.threshold {
-        let scale = (lum - self.threshold) / (1.0F - self.threshold + 1.0e-4F)
-        bright[idx * 3] = r * scale
-        bright[idx * 3 + 1] = g * scale
-        bright[idx * 3 + 2] = b * scale
+        let scale = (lum - self.threshold) * inv_range
+        bright.unsafe_set(idx * 3, r * scale)
+        bright.unsafe_set(idx * 3 + 1, g * scale)
+        bright.unsafe_set(idx * 3 + 2, b * scale)
       }
     }
   }
   let out = FixedArray::make(expected, b'\x00')
-  for y = 0; y < height; y = y + 1 {
-    for x = 0; x < width; x = x + 1 {
-      let mut sr = 0.0F
-      let mut sg = 0.0F
-      let mut sb = 0.0F
-      let mut cnt = 0
-      for dy = -1; dy <= 1; dy = dy + 1 {
-        let ny = y + dy
-        if ny >= 0 && ny < height {
-          for dx = -1; dx <= 1; dx = dx + 1 {
-            let nx = x + dx
-            if nx >= 0 && nx < width {
-              let nidx = (ny * width + nx) * 3
-              sr = sr + bright[nidx]
-              sg = sg + bright[nidx + 1]
-              sb = sb + bright[nidx + 2]
-              cnt = cnt + 1
-            }
-          }
-        }
+  let k9 = self.intensity * 255.0F / 9.0F
+  let row3 = width * 3
+  // Interior: a fixed 3x3 window needs no bounds checks or count tracking.
+  if width >= 3 && height >= 3 {
+    for y = 1; y < height - 1; y = y + 1 {
+      let mid3 = y * row3
+      let up3 = mid3 - row3
+      let dn3 = mid3 + row3
+      let drow = y * width
+      for x = 1; x < width - 1; x = x + 1 {
+        let m = mid3 + x * 3
+        let u = up3 + x * 3
+        let d = dn3 + x * 3
+        let sr = bright.unsafe_get(u - 3) +
+          bright.unsafe_get(u) +
+          bright.unsafe_get(u + 3) +
+          bright.unsafe_get(m - 3) +
+          bright.unsafe_get(m) +
+          bright.unsafe_get(m + 3) +
+          bright.unsafe_get(d - 3) +
+          bright.unsafe_get(d) +
+          bright.unsafe_get(d + 3)
+        let sg = bright.unsafe_get(u - 2) +
+          bright.unsafe_get(u + 1) +
+          bright.unsafe_get(u + 4) +
+          bright.unsafe_get(m - 2) +
+          bright.unsafe_get(m + 1) +
+          bright.unsafe_get(m + 4) +
+          bright.unsafe_get(d - 2) +
+          bright.unsafe_get(d + 1) +
+          bright.unsafe_get(d + 4)
+        let sb = bright.unsafe_get(u - 1) +
+          bright.unsafe_get(u + 2) +
+          bright.unsafe_get(u + 5) +
+          bright.unsafe_get(m - 1) +
+          bright.unsafe_get(m + 2) +
+          bright.unsafe_get(m + 5) +
+          bright.unsafe_get(d - 1) +
+          bright.unsafe_get(d + 2) +
+          bright.unsafe_get(d + 5)
+        let base = (drow + x) * 4
+        out.unsafe_set(
+          base,
+          clamp_byte(Float::from_int(rgba.unsafe_get(base).to_int()) + sr * k9),
+        )
+        out.unsafe_set(
+          base + 1,
+          clamp_byte(
+            Float::from_int(rgba.unsafe_get(base + 1).to_int()) + sg * k9,
+          ),
+        )
+        out.unsafe_set(
+          base + 2,
+          clamp_byte(
+            Float::from_int(rgba.unsafe_get(base + 2).to_int()) + sb * k9,
+          ),
+        )
+        out.unsafe_set(base + 3, rgba.unsafe_get(base + 3))
       }
-      let inv = self.intensity / Float::from_int(cnt)
-      let base = (y * width + x) * 4
-      out[base] = clamp_byte(
-        Float::from_int(rgba[base].to_int()) + sr * inv * 255.0F,
-      )
-      out[base + 1] = clamp_byte(
-        Float::from_int(rgba[base + 1].to_int()) + sg * inv * 255.0F,
-      )
-      out[base + 2] = clamp_byte(
-        Float::from_int(rgba[base + 2].to_int()) + sb * inv * 255.0F,
-      )
-      out[base + 3] = rgba[base + 3]
     }
   }
-  Bytes::from_array(out)
+  // Border strip: clipped windows count only the neighbours that exist.
+  for x = 0; x < width; x = x + 1 {
+    bloom_border_pixel(bright, rgba, out, width, height, x, 0, self.intensity)
+    if height > 1 {
+      bloom_border_pixel(
+        bright,
+        rgba,
+        out,
+        width,
+        height,
+        x,
+        height - 1,
+        self.intensity,
+      )
+    }
+  }
+  for y = 1; y < height - 1; y = y + 1 {
+    bloom_border_pixel(bright, rgba, out, width, height, 0, y, self.intensity)
+    if width > 1 {
+      bloom_border_pixel(
+        bright,
+        rgba,
+        out,
+        width,
+        height,
+        width - 1,
+        y,
+        self.intensity,
+      )
+    }
+  }
+  bytes_from_fixedarray(out)
 }
 
 ///|
@@ -197,6 +321,17 @@ pub impl PostPass for FxaaPass with fn name(_self) {
 }
 
 ///|
+fn fxaa_luma(rgba : Bytes, idx : Int32) -> Float {
+  let b = idx * 4
+  (
+    0.299F * Float::from_int(rgba.unsafe_get(b).to_int()) +
+    0.587F * Float::from_int(rgba.unsafe_get(b + 1).to_int()) +
+    0.114F * Float::from_int(rgba.unsafe_get(b + 2).to_int())
+  ) /
+  255.0F
+}
+
+///|
 pub impl PostPass for FxaaPass with fn apply(self, width, height, rgba) {
   let expected = width * height * 4
   if rgba.length() < expected || width < 3 || height < 3 {
@@ -204,25 +339,17 @@ pub impl PostPass for FxaaPass with fn apply(self, width, height, rgba) {
   }
   let out = FixedArray::make(expected, b'\x00')
   for i = 0; i < expected; i = i + 1 {
-    out[i] = rgba[i]
-  }
-  let lum = fn(idx : Int32) -> Float {
-    let b = idx * 4
-    (
-      0.299F * Float::from_int(rgba[b].to_int()) +
-      0.587F * Float::from_int(rgba[b + 1].to_int()) +
-      0.114F * Float::from_int(rgba[b + 2].to_int())
-    ) /
-    255.0F
+    out.unsafe_set(i, rgba.unsafe_get(i))
   }
   for y = 1; y < height - 1; y = y + 1 {
+    let row = y * width
     for x = 1; x < width - 1; x = x + 1 {
-      let c = y * width + x
-      let lc = lum(c)
-      let ln = lum(c - width)
-      let ls = lum(c + width)
-      let lw = lum(c - 1)
-      let le = lum(c + 1)
+      let c = row + x
+      let lc = fxaa_luma(rgba, c)
+      let ln = fxaa_luma(rgba, c - width)
+      let ls = fxaa_luma(rgba, c + width)
+      let lw = fxaa_luma(rgba, c - 1)
+      let le = fxaa_luma(rgba, c + 1)
       let lmin = @cmp.minimum(
         lc,
         @cmp.minimum(@cmp.minimum(ln, ls), @cmp.minimum(lw, le)),
@@ -235,19 +362,19 @@ pub impl PostPass for FxaaPass with fn apply(self, width, height, rgba) {
         let base = c * 4
         for ch = 0; ch < 3; ch = ch + 1 {
           let avg = (
-              rgba[base + ch].to_int() * 2 +
-              rgba[(c - width) * 4 + ch].to_int() +
-              rgba[(c + width) * 4 + ch].to_int() +
-              rgba[(c - 1) * 4 + ch].to_int() +
-              rgba[(c + 1) * 4 + ch].to_int()
+              rgba.unsafe_get(base + ch).to_int() * 2 +
+              rgba.unsafe_get((c - width) * 4 + ch).to_int() +
+              rgba.unsafe_get((c + width) * 4 + ch).to_int() +
+              rgba.unsafe_get((c - 1) * 4 + ch).to_int() +
+              rgba.unsafe_get((c + 1) * 4 + ch).to_int()
             ) /
             6
-          out[base + ch] = avg.to_byte()
+          out.unsafe_set(base + ch, avg.to_byte())
         }
       }
     }
   }
-  Bytes::from_array(out)
+  bytes_from_fixedarray(out)
 }
 
 ///|

@@ -159,7 +159,7 @@ fn build_hero(
       scale=@moonmath.Vec3::new(1.06F, 0.05F, 1.06F),
     ),
   )
-  let big_sphere = @scene.Mesh::uv_sphere(radius=1.38F, stacks=18, slices=28)
+  let big_sphere = @scene.Mesh::uv_sphere(radius=1.38F, stacks=40, slices=64)
   ignore(
     add_spinner(
       store,
@@ -177,7 +177,7 @@ fn build_hero(
       0.4F,
     ),
   )
-  let small_sphere = @scene.Mesh::uv_sphere(radius=0.92F, stacks=12, slices=20)
+  let small_sphere = @scene.Mesh::uv_sphere(radius=0.92F, stacks=28, slices=44)
   ignore(
     add_spinner(
       store,
@@ -340,7 +340,7 @@ fn build_scene_station(scene : @scene.Scene, store : Studio, z : Float) -> Unit 
       store,
       scene,
       "scene-core",
-      @scene.Mesh::uv_sphere(radius=0.58F, stacks=10, slices=16),
+      @scene.Mesh::uv_sphere(radius=0.58F, stacks=20, slices=32),
       "glow",
       0.0F,
       2.35F,
@@ -529,7 +529,7 @@ fn build_materials_station(
       ),
     )
   }
-  let sphere = @scene.Mesh::uv_sphere(radius=0.98F, stacks=14, slices=24)
+  let sphere = @scene.Mesh::uv_sphere(radius=0.98F, stacks=32, slices=52)
   let id1 = add_spinner(
     store,
     scene,

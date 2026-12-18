@@ -109,8 +109,9 @@ fn build_shadow_map(
   center : @moonmath.Vec3,
 ) -> Unit {
   let n = sm.size
+  let depth = sm.depth
   for i in 0..<(n * n) {
-    sm.depth[i] = 1.0F
+    depth.unsafe_set(i, 1.0F)
   }
   let eye = center + to_light.scale(34.0F)
   let up = if to_light.y > 0.95F || to_light.y < -0.95F {
@@ -159,10 +160,19 @@ fn build_shadow_map(
           let ly = m[1] * p.x + m[5] * p.y + m[9] * p.z + m[13]
           let lz = m[2] * p.x + m[6] * p.y + m[10] * p.z + m[14]
           let b = i * 4
-          clip[b] = arr[0] * lx + arr[4] * ly + arr[8] * lz + arr[12]
-          clip[b + 1] = arr[1] * lx + arr[5] * ly + arr[9] * lz + arr[13]
-          clip[b + 2] = arr[2] * lx + arr[6] * ly + arr[10] * lz + arr[14]
-          clip[b + 3] = arr[3] * lx + arr[7] * ly + arr[11] * lz + arr[15]
+          clip.unsafe_set(b, arr[0] * lx + arr[4] * ly + arr[8] * lz + arr[12])
+          clip.unsafe_set(
+            b + 1,
+            arr[1] * lx + arr[5] * ly + arr[9] * lz + arr[13],
+          )
+          clip.unsafe_set(
+            b + 2,
+            arr[2] * lx + arr[6] * ly + arr[10] * lz + arr[14],
+          )
+          clip.unsafe_set(
+            b + 3,
+            arr[3] * lx + arr[7] * ly + arr[11] * lz + arr[15],
+          )
         }
         let idx = mesh.indices
         let ntris = idx.length() / 3
@@ -173,21 +183,21 @@ fn build_shadow_map(
           let b0 = i0 * 4
           let b1 = i1 * 4
           let b2 = i2 * 4
-          let w0 = clip[b0 + 3]
-          let w1 = clip[b1 + 3]
-          let w2 = clip[b2 + 3]
+          let w0 = clip.unsafe_get(b0 + 3)
+          let w1 = clip.unsafe_get(b1 + 3)
+          let w2 = clip.unsafe_get(b2 + 3)
           if w0 <= 0.0001F || w1 <= 0.0001F || w2 <= 0.0001F {
             continue
           }
-          let x0 = (clip[b0] / w0 * 0.5F + 0.5F) * fsize
-          let y0 = (0.5F - clip[b0 + 1] / w0 * 0.5F) * fsize
-          let z0 = clip[b0 + 2] / w0
-          let x1 = (clip[b1] / w1 * 0.5F + 0.5F) * fsize
-          let y1 = (0.5F - clip[b1 + 1] / w1 * 0.5F) * fsize
-          let z1 = clip[b1 + 2] / w1
-          let x2 = (clip[b2] / w2 * 0.5F + 0.5F) * fsize
-          let y2 = (0.5F - clip[b2 + 1] / w2 * 0.5F) * fsize
-          let z2 = clip[b2 + 2] / w2
+          let x0 = (clip.unsafe_get(b0) / w0 * 0.5F + 0.5F) * fsize
+          let y0 = (0.5F - clip.unsafe_get(b0 + 1) / w0 * 0.5F) * fsize
+          let z0 = clip.unsafe_get(b0 + 2) / w0
+          let x1 = (clip.unsafe_get(b1) / w1 * 0.5F + 0.5F) * fsize
+          let y1 = (0.5F - clip.unsafe_get(b1 + 1) / w1 * 0.5F) * fsize
+          let z1 = clip.unsafe_get(b1 + 2) / w1
+          let x2 = (clip.unsafe_get(b2) / w2 * 0.5F + 0.5F) * fsize
+          let y2 = (0.5F - clip.unsafe_get(b2 + 1) / w2 * 0.5F) * fsize
+          let z2 = clip.unsafe_get(b2 + 2) / w2
           let area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
           if area > -0.01F && area < 0.01F {
             continue
@@ -212,8 +222,8 @@ fn build_shadow_map(
               }
               let z = l0 * z0 + l1 * z1 + l2 * z2
               let di = py * n + px
-              if z < sm.depth[di] {
-                sm.depth[di] = z
+              if z < depth.unsafe_get(di) {
+                depth.unsafe_set(di, z)
               }
             }
           }
@@ -221,34 +231,6 @@ fn build_shadow_map(
       }
       None => ()
     }
-  }
-}
-
-///|
-/// Shadow lookup at a world point. Returns 1 when lit, 0 when shadowed.
-fn sample_shadow(sm : ShadowMap, wx : Float, wy : Float, wz : Float) -> Float {
-  let n = sm.size
-  let m = sm.view_proj
-  let x = m[0] * wx + m[4] * wy + m[8] * wz + m[12]
-  let y = m[1] * wx + m[5] * wy + m[9] * wz + m[13]
-  let z = m[2] * wx + m[6] * wy + m[10] * wz + m[14]
-  let w = m[3] * wx + m[7] * wy + m[11] * wz + m[15]
-  if w <= 0.0001F {
-    return 1.0F
-  }
-  let fn_size = Float::from_int(n)
-  let u = (x / w * 0.5F + 0.5F) * fn_size
-  let v = (0.5F - y / w * 0.5F) * fn_size
-  let d = z / w - 0.0045F
-  if u < 0.0F || v < 0.0F || u >= fn_size - 1.0F || v >= fn_size - 1.0F {
-    return 1.0F
-  }
-  let iu = u.to_int()
-  let iv = v.to_int()
-  if d <= sm.depth[iv * n + iu] {
-    1.0F
-  } else {
-    0.0F
   }
 }
 
@@ -286,6 +268,7 @@ fn shade_vertex(
   base_b : Float,
   out : FixedArray[Float],
   at : Int32,
+  apply_fog~ : Bool = true,
 ) -> Unit {
   let nlen = (nx * nx + ny * ny + nz * nz).sqrt()
   let inv_n = if nlen > 0.00001F { 1.0F / nlen } else { 1.0F }
@@ -305,20 +288,25 @@ fn shade_vertex(
     base_g * (ctx.amb_g / 255.0F) * ctx.amb_scale
   let mut bb = Float::from_int(sb) * direct +
     base_b * (ctx.amb_b / 255.0F) * ctx.amb_scale
-  if vlen > ctx.fog_start {
+  if apply_fog && vlen > ctx.fog_start {
     let ft = clamp_f((vlen - ctx.fog_start) * ctx.fog_inv, 0.0F, 0.78F)
     rr = rr + (ctx.fog_r - rr) * ft
     gg = gg + (ctx.fog_g - gg) * ft
     bb = bb + (ctx.fog_b - bb) * ft
   }
   let b = at * 3
-  out[b] = clamp_f(rr, 0.0F, 255.0F)
-  out[b + 1] = clamp_f(gg, 0.0F, 255.0F)
-  out[b + 2] = clamp_f(bb, 0.0F, 255.0F)
+  out.unsafe_set(b, clamp_f(rr, 0.0F, 255.0F))
+  out.unsafe_set(b + 1, clamp_f(gg, 0.0F, 255.0F))
+  out.unsafe_set(b + 2, clamp_f(bb, 0.0F, 255.0F))
 }
 
 ///|
 /// Render one studio frame. `report` receives draw, triangle and cull counts.
+///
+/// Every interpolant that a pixel needs (three barycentrics, depth, the
+/// perspective denominator, three colour numerators and the four shadow-clip
+/// numerators) is affine in screen space, so each is reduced to one
+/// `value += step` add per pixel instead of being re-evaluated from scratch.
 fn render_scene(
   fb : FrameBuffer,
   shadow : ShadowMap,
@@ -389,6 +377,28 @@ fn render_scene(
     fog_start: 16.0F,
     fog_inv: 1.0F / 34.0F,
   }
+  let smv = shadow.view_proj
+  let sm0 = smv[0]
+  let sm1 = smv[1]
+  let sm2 = smv[2]
+  let sm3 = smv[3]
+  let sm4 = smv[4]
+  let sm5 = smv[5]
+  let sm6 = smv[6]
+  let sm7 = smv[7]
+  let sm8 = smv[8]
+  let sm9 = smv[9]
+  let sm10 = smv[10]
+  let sm11 = smv[11]
+  let sm12 = smv[12]
+  let sm13 = smv[13]
+  let sm14 = smv[14]
+  let sm15 = smv[15]
+  let sn = shadow.size
+  let sn_f = Float::from_int(sn)
+  let sdepth = shadow.depth
+  let color = fb.color
+  let depth = fb.depth
   for id in visible {
     let node = scene.nodes[id]
     match node.mesh {
@@ -406,26 +416,25 @@ fn render_scene(
         let m = model.to_array()
         let verts = mesh.vertices
         let nverts = verts.length()
-        // clip-space x, y, z, w per vertex
-        let clip : FixedArray[Float] = FixedArray::make(nverts * 4, 0.0F)
-        // world position per vertex for the per-pixel shadow lookup
-        let wpos : FixedArray[Float] = FixedArray::make(nverts * 3, 0.0F)
-        // shaded rgb per vertex
-        let cols : FixedArray[Float] = FixedArray::make(nverts * 3, 0.0F)
+        fb.ensure_vertices(nverts)
+        let clip = fb.vclip
+        let cols = fb.vcol
+        let sclip = fb.vscl
         for i in 0..<nverts {
           let vt = verts[i]
           let p = vt.position
           let wx = m[0] * p.x + m[4] * p.y + m[8] * p.z + m[12]
           let wy = m[1] * p.x + m[5] * p.y + m[9] * p.z + m[13]
           let wz = m[2] * p.x + m[6] * p.y + m[10] * p.z + m[14]
-          wpos[i * 3] = wx
-          wpos[i * 3 + 1] = wy
-          wpos[i * 3 + 2] = wz
           let b = i * 4
-          clip[b] = v[0] * wx + v[4] * wy + v[8] * wz + v[12]
-          clip[b + 1] = v[1] * wx + v[5] * wy + v[9] * wz + v[13]
-          clip[b + 2] = v[2] * wx + v[6] * wy + v[10] * wz + v[14]
-          clip[b + 3] = v[3] * wx + v[7] * wy + v[11] * wz + v[15]
+          clip.unsafe_set(b, v[0] * wx + v[4] * wy + v[8] * wz + v[12])
+          clip.unsafe_set(b + 1, v[1] * wx + v[5] * wy + v[9] * wz + v[13])
+          clip.unsafe_set(b + 2, v[2] * wx + v[6] * wy + v[10] * wz + v[14])
+          clip.unsafe_set(b + 3, v[3] * wx + v[7] * wy + v[11] * wz + v[15])
+          sclip.unsafe_set(b, sm0 * wx + sm4 * wy + sm8 * wz + sm12)
+          sclip.unsafe_set(b + 1, sm1 * wx + sm5 * wy + sm9 * wz + sm13)
+          sclip.unsafe_set(b + 2, sm2 * wx + sm6 * wy + sm10 * wz + sm14)
+          sclip.unsafe_set(b + 3, sm3 * wx + sm7 * wy + sm11 * wz + sm15)
           let n = vt.normal
           let nx = m[0] * n.x + m[4] * n.y + m[8] * n.z
           let ny = m[1] * n.x + m[5] * n.y + m[9] * n.z
@@ -444,24 +453,24 @@ fn render_scene(
           let b0 = i0 * 4
           let b1 = i1 * 4
           let b2 = i2 * 4
-          let w0 = clip[b0 + 3]
-          let w1 = clip[b1 + 3]
-          let w2 = clip[b2 + 3]
+          let w0 = clip.unsafe_get(b0 + 3)
+          let w1 = clip.unsafe_get(b1 + 3)
+          let w2 = clip.unsafe_get(b2 + 3)
           if w0 <= 0.001F || w1 <= 0.001F || w2 <= 0.001F {
             continue
           }
-          let inv_w0 = 1.0F / w0
-          let inv_w1 = 1.0F / w1
-          let inv_w2 = 1.0F / w2
-          let x0 = (clip[b0] * inv_w0 * 0.5F + 0.5F) * fw
-          let y0 = (0.5F - clip[b0 + 1] * inv_w0 * 0.5F) * fh
-          let z0 = clip[b0 + 2] * inv_w0
-          let x1 = (clip[b1] * inv_w1 * 0.5F + 0.5F) * fw
-          let y1 = (0.5F - clip[b1 + 1] * inv_w1 * 0.5F) * fh
-          let z1 = clip[b1 + 2] * inv_w1
-          let x2 = (clip[b2] * inv_w2 * 0.5F + 0.5F) * fw
-          let y2 = (0.5F - clip[b2 + 1] * inv_w2 * 0.5F) * fh
-          let z2 = clip[b2 + 2] * inv_w2
+          let iw0 = 1.0F / w0
+          let iw1 = 1.0F / w1
+          let iw2 = 1.0F / w2
+          let x0 = (clip.unsafe_get(b0) * iw0 * 0.5F + 0.5F) * fw
+          let y0 = (0.5F - clip.unsafe_get(b0 + 1) * iw0 * 0.5F) * fh
+          let z0 = clip.unsafe_get(b0 + 2) * iw0
+          let x1 = (clip.unsafe_get(b1) * iw1 * 0.5F + 0.5F) * fw
+          let y1 = (0.5F - clip.unsafe_get(b1 + 1) * iw1 * 0.5F) * fh
+          let z1 = clip.unsafe_get(b1 + 2) * iw1
+          let x2 = (clip.unsafe_get(b2) * iw2 * 0.5F + 0.5F) * fw
+          let y2 = (0.5F - clip.unsafe_get(b2 + 1) * iw2 * 0.5F) * fh
+          let z2 = clip.unsafe_get(b2 + 2) * iw2
           let area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
           if area > -0.01F && area < 0.01F {
             continue
@@ -474,72 +483,168 @@ fn render_scene(
             continue
           }
           let inv_area = 1.0F / area
-          let c0r = cols[i0 * 3]
-          let c0g = cols[i0 * 3 + 1]
-          let c0b = cols[i0 * 3 + 2]
-          let c1r = cols[i1 * 3]
-          let c1g = cols[i1 * 3 + 1]
-          let c1b = cols[i1 * 3 + 2]
-          let c2r = cols[i2 * 3]
-          let c2g = cols[i2 * 3 + 1]
-          let c2b = cols[i2 * 3 + 2]
-          let w0x = wpos[i0 * 3]
-          let w0y = wpos[i0 * 3 + 1]
-          let w0z = wpos[i0 * 3 + 2]
-          let w1x = wpos[i1 * 3]
-          let w1y = wpos[i1 * 3 + 1]
-          let w1z = wpos[i1 * 3 + 2]
-          let w2x = wpos[i2 * 3]
-          let w2y = wpos[i2 * 3 + 1]
-          let w2z = wpos[i2 * 3 + 2]
+          // Barycentric planes: l_i(x, y) = A_i * x + B_i * y + C_i.
+          let l0a = -(y2 - y1) * inv_area
+          let l0b = (x2 - x1) * inv_area
+          let l0c = ((y2 - y1) * x1 - (x2 - x1) * y1) * inv_area
+          let l1a = -(y0 - y2) * inv_area
+          let l1b = (x0 - x2) * inv_area
+          let l1c = ((y0 - y2) * x2 - (x0 - x2) * y2) * inv_area
+          let l2a = -(y1 - y0) * inv_area
+          let l2b = (x1 - x0) * inv_area
+          let l2c = ((y1 - y0) * x0 - (x1 - x0) * y0) * inv_area
+          // Depth, perspective denominator and colour numerators.
+          let za = l0a * z0 + l1a * z1 + l2a * z2
+          let zb = l0b * z0 + l1b * z1 + l2b * z2
+          let zc = l0c * z0 + l1c * z1 + l2c * z2
+          let ga = l0a * iw0 + l1a * iw1 + l2a * iw2
+          let gb = l0b * iw0 + l1b * iw1 + l2b * iw2
+          let gc = l0c * iw0 + l1c * iw1 + l2c * iw2
+          let c0r = cols.unsafe_get(i0 * 3) * iw0
+          let c0g = cols.unsafe_get(i0 * 3 + 1) * iw0
+          let c0b = cols.unsafe_get(i0 * 3 + 2) * iw0
+          let c1r = cols.unsafe_get(i1 * 3) * iw1
+          let c1g = cols.unsafe_get(i1 * 3 + 1) * iw1
+          let c1b = cols.unsafe_get(i1 * 3 + 2) * iw1
+          let c2r = cols.unsafe_get(i2 * 3) * iw2
+          let c2g = cols.unsafe_get(i2 * 3 + 1) * iw2
+          let c2b = cols.unsafe_get(i2 * 3 + 2) * iw2
+          let ra = l0a * c0r + l1a * c1r + l2a * c2r
+          let rb = l0b * c0r + l1b * c1r + l2b * c2r
+          let rc = l0c * c0r + l1c * c1r + l2c * c2r
+          let gca = l0a * c0g + l1a * c1g + l2a * c2g
+          let gcb = l0b * c0g + l1b * c1g + l2b * c2g
+          let gcc = l0c * c0g + l1c * c1g + l2c * c2g
+          let ba = l0a * c0b + l1a * c1b + l2a * c2b
+          let bb2 = l0b * c0b + l1b * c1b + l2b * c2b
+          let bc = l0c * c0b + l1c * c1b + l2c * c2b
+          // Shadow-clip numerators: S = sum(l_i * shadow_clip(vertex_i) / w_i).
+          let s0x = sclip.unsafe_get(b0) * iw0
+          let s0y = sclip.unsafe_get(b0 + 1) * iw0
+          let s0z = sclip.unsafe_get(b0 + 2) * iw0
+          let s0w = sclip.unsafe_get(b0 + 3) * iw0
+          let s1x = sclip.unsafe_get(b1) * iw1
+          let s1y = sclip.unsafe_get(b1 + 1) * iw1
+          let s1z = sclip.unsafe_get(b1 + 2) * iw1
+          let s1w = sclip.unsafe_get(b1 + 3) * iw1
+          let s2x = sclip.unsafe_get(b2) * iw2
+          let s2y = sclip.unsafe_get(b2 + 1) * iw2
+          let s2z = sclip.unsafe_get(b2 + 2) * iw2
+          let s2w = sclip.unsafe_get(b2 + 3) * iw2
+          let sxa = l0a * s0x + l1a * s1x + l2a * s2x
+          let sxb = l0b * s0x + l1b * s1x + l2b * s2x
+          let sxc = l0c * s0x + l1c * s1x + l2c * s2x
+          let sya = l0a * s0y + l1a * s1y + l2a * s2y
+          let syb = l0b * s0y + l1b * s1y + l2b * s2y
+          let syc = l0c * s0y + l1c * s1y + l2c * s2y
+          let sza = l0a * s0z + l1a * s1z + l2a * s2z
+          let szb = l0b * s0z + l1b * s1z + l2b * s2z
+          let szc = l0c * s0z + l1c * s1z + l2c * s2z
+          let swa = l0a * s0w + l1a * s1w + l2a * s2w
+          let swb = l0b * s0w + l1b * s1w + l2b * s2w
+          let swc = l0c * s0w + l1c * s1w + l2c * s2w
+          let fx0 = Float::from_int(x_start) + 0.5F
+          let fy0 = Float::from_int(y_start) + 0.5F
+          let mut l0_row = l0a * fx0 + l0b * fy0 + l0c
+          let mut l1_row = l1a * fx0 + l1b * fy0 + l1c
+          let mut l2_row = l2a * fx0 + l2b * fy0 + l2c
+          let mut z_row = za * fx0 + zb * fy0 + zc
+          let mut g_row = ga * fx0 + gb * fy0 + gc
+          let mut r_row = ra * fx0 + rb * fy0 + rc
+          let mut gc_row = gca * fx0 + gcb * fy0 + gcc
+          let mut b_row = ba * fx0 + bb2 * fy0 + bc
+          let mut sx_row = sxa * fx0 + sxb * fy0 + sxc
+          let mut sy_row = sya * fx0 + syb * fy0 + syc
+          let mut sz_row = sza * fx0 + szb * fy0 + szc
+          let mut sw_row = swa * fx0 + swb * fy0 + swc
+          let span = x_end - x_start
           for py in y_start..<y_end {
-            let fy = Float::from_int(py) + 0.5F
-            let dy0 = fy - y0
-            let dy1 = fy - y1
-            let dy2 = fy - y2
             let row = py * w
-            for px in x_start..<x_end {
-              let fx = Float::from_int(px) + 0.5F
-              let l2 = ((x1 - x0) * dy0 - (y1 - y0) * (fx - x0)) * inv_area
-              let l0 = ((x2 - x1) * dy1 - (y2 - y1) * (fx - x1)) * inv_area
-              let l1 = ((x0 - x2) * dy2 - (y0 - y2) * (fx - x2)) * inv_area
-              if l0 < 0.0F || l1 < 0.0F || l2 < 0.0F {
-                continue
+            let mut l0 = l0_row
+            let mut l1 = l1_row
+            let mut l2 = l2_row
+            let mut z = z_row
+            let mut g = g_row
+            let mut rn = r_row
+            let mut gn = gc_row
+            let mut bn = b_row
+            let mut sx = sx_row
+            let mut sy = sy_row
+            let mut sz = sz_row
+            let mut sw = sw_row
+            for k in 0..<span {
+              if l0 >= 0.0F && l1 >= 0.0F && l2 >= 0.0F {
+                let di = row + x_start + k
+                if z < depth.unsafe_get(di) {
+                  depth.unsafe_set(di, z)
+                  let inv_g = 1.0F / g
+                  let inv_sw = 1.0F / sw
+                  let u = (sx * inv_sw * 0.5F + 0.5F) * sn_f
+                  let v = (0.5F - sy * inv_sw * 0.5F) * sn_f
+                  let d = sz * inv_sw - 0.0045F
+                  let mut lit = 1.0F
+                  if sw > 0.0001F &&
+                    u >= 0.0F &&
+                    v >= 0.0F &&
+                    u < sn_f - 1.0F &&
+                    v < sn_f - 1.0F {
+                    let iu = u.to_int()
+                    let iv = v.to_int()
+                    if d > sdepth.unsafe_get(iv * sn + iu) {
+                      lit = 0.0F
+                    }
+                  }
+                  let shade = (0.2F + 0.8F * lit) * inv_g
+                  let mut rr = rn * shade + 0.5F
+                  let mut rg = gn * shade + 0.5F
+                  let mut rbl = bn * shade + 0.5F
+                  if rr > 255.0F {
+                    rr = 255.0F
+                  } else if rr < 0.0F {
+                    rr = 0.0F
+                  }
+                  if rg > 255.0F {
+                    rg = 255.0F
+                  } else if rg < 0.0F {
+                    rg = 0.0F
+                  }
+                  if rbl > 255.0F {
+                    rbl = 255.0F
+                  } else if rbl < 0.0F {
+                    rbl = 0.0F
+                  }
+                  let ci = di * 4
+                  color.unsafe_set(ci, rr.to_int().to_byte())
+                  color.unsafe_set(ci + 1, rg.to_int().to_byte())
+                  color.unsafe_set(ci + 2, rbl.to_int().to_byte())
+                  color.unsafe_set(ci + 3, b'\xff')
+                }
               }
-              let z = l0 * z0 + l1 * z1 + l2 * z2
-              let di = row + px
-              if z < fb.depth[di] {
-                fb.depth[di] = z
-                let g0 = l0 * inv_w0
-                let g1 = l1 * inv_w1
-                let g2 = l2 * inv_w2
-                let inv_iw = 1.0F / (g0 + g1 + g2)
-                let a0 = g0 * inv_iw
-                let a1 = g1 * inv_iw
-                let a2 = g2 * inv_iw
-                let lit = sample_shadow(
-                  shadow,
-                  w0x * a0 + w1x * a1 + w2x * a2,
-                  w0y * a0 + w1y * a1 + w2y * a2,
-                  w0z * a0 + w1z * a1 + w2z * a2,
-                )
-                let shade_k = 0.2F + 0.8F * lit
-                let cr = (c0r * a0 + c1r * a1 + c2r * a2) * shade_k
-                let cg = (c0g * a0 + c1g * a1 + c2g * a2) * shade_k
-                let cb = (c0b * a0 + c1b * a1 + c2b * a2) * shade_k
-                let ci = di * 4
-                fb.color[ci] = clamp_f(cr + 0.5F, 0.0F, 255.0F)
-                  .to_int()
-                  .to_byte()
-                fb.color[ci + 1] = clamp_f(cg + 0.5F, 0.0F, 255.0F)
-                  .to_int()
-                  .to_byte()
-                fb.color[ci + 2] = clamp_f(cb + 0.5F, 0.0F, 255.0F)
-                  .to_int()
-                  .to_byte()
-                fb.color[ci + 3] = b'\xff'
-              }
+              l0 = l0 + l0a
+              l1 = l1 + l1a
+              l2 = l2 + l2a
+              z = z + za
+              g = g + ga
+              rn = rn + ra
+              gn = gn + gca
+              bn = bn + ba
+              sx = sx + sxa
+              sy = sy + sya
+              sz = sz + sza
+              sw = sw + swa
             }
+            l0_row = l0_row + l0b
+            l1_row = l1_row + l1b
+            l2_row = l2_row + l2b
+            z_row = z_row + zb
+            g_row = g_row + gb
+            r_row = r_row + rb
+            gc_row = gc_row + gcb
+            b_row = b_row + bb2
+            sx_row = sx_row + sxb
+            sy_row = sy_row + syb
+            sz_row = sz_row + szb
+            sw_row = sw_row + swb
           }
           drawn_tris = drawn_tris + 1
         }

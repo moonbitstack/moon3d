@@ -14,7 +14,12 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 PAGES = ["index.html", "guide.html", "api.html", "showcase.html"]
-OPTIONAL_FILES = ["assets/logo.svg", "assets/site.css", "assets/studio.js"]
+OPTIONAL_FILES = [
+    "assets/logo.svg",
+    "assets/site.css",
+    "assets/studio.js",
+    "assets/gl.js",
+]
 
 errors = []
 
@@ -207,4 +212,4 @@ if errors:
     for e in errors:
         print(" -", e)
     sys.exit(1)
-print("site check passed: 4 pages, 3 assets, API coverage complete, CSS rules honoured")
+print("site check passed: 4 pages, 4 assets, API coverage complete, CSS rules honoured")

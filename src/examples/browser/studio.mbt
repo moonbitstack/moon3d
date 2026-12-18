@@ -20,6 +20,10 @@ priv struct Studio {
   mut dirty : Bool
   mut shadow_dirty : Bool
   mut picked : String
+  mut gl_tri_count : Int32
+  mut gl_shadow_epoch : Int32
+  mut view_w : Int32
+  mut view_h : Int32
   mut mat_mode : Int32
   mut metallic : Float
   mut roughness : Float
@@ -64,6 +68,10 @@ fn Studio::new() -> Studio {
     dirty: true,
     shadow_dirty: true,
     picked: "",
+    gl_tri_count: 0,
+    gl_shadow_epoch: 0,
+    view_w: 360,
+    view_h: 203,
     mat_mode: 0,
     metallic: 0.4F,
     roughness: 0.22F,
@@ -76,7 +84,7 @@ fn Studio::new() -> Studio {
     spinners: [],
     orbit,
     fb: FrameBuffer::new(360, 203),
-    shadow: ShadowMap::new(288),
+    shadow: ShadowMap::new(512),
     report: RenderReport::new(),
     post: PostConfig::new(),
   }
@@ -207,8 +215,7 @@ fn apply_spinners(store : Studio) -> Unit {
 
 ///|
 fn current_camera(store : Studio) -> @camera.Camera {
-  let aspect = Float::from_int(store.fb.width) /
-    Float::from_int(store.fb.height)
+  let aspect = Float::from_int(store.view_w) / Float::from_int(store.view_h)
   store.orbit.to_camera(
     aspect~,
     projection=@camera.Projection::Perspective(
@@ -250,7 +257,20 @@ pub fn m3d_set_motion(motion : Bool) -> Unit {
 ///|
 #export_name("m3d_resize")
 pub fn m3d_resize(width : Int32, height : Int32) -> Unit {
-  st().fb.resize(width, height)
+  let store = st()
+  store.fb.resize(width, height)
+  store.view_w = store.fb.width
+  store.view_h = store.fb.height
+}
+
+///|
+/// Sets the viewport aspect for the camera without allocating a CPU
+/// framebuffer; the GPU stage calls this on resize.
+#export_name("m3d_set_viewport")
+pub fn m3d_set_viewport(width : Int32, height : Int32) -> Unit {
+  let store = st()
+  store.view_w = if width < 8 { 8 } else { width }
+  store.view_h = if height < 8 { 8 } else { height }
 }
 
 ///|

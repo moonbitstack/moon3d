@@ -5,7 +5,7 @@ fn build_light_station(scene : @scene.Scene, store : Studio, z : Float) -> Unit 
     put(
       scene,
       "light-orb",
-      @scene.Mesh::uv_sphere(radius=1.2F, stacks=14, slices=22),
+      @scene.Mesh::uv_sphere(radius=1.2F, stacks=32, slices=52),
       "steel",
       0.0F,
       1.95F,
@@ -65,7 +65,7 @@ fn build_light_station(scene : @scene.Scene, store : Studio, z : Float) -> Unit 
     put(
       scene,
       "light-sun",
-      @scene.Mesh::uv_sphere(radius=0.46F, stacks=10, slices=16),
+      @scene.Mesh::uv_sphere(radius=0.46F, stacks=18, slices=28),
       "sun",
       3.7F,
       5.1F,
@@ -170,7 +170,7 @@ fn build_post_station(scene : @scene.Scene, store : Studio, z : Float) -> Unit {
       store,
       scene,
       "post-warm",
-      @scene.Mesh::uv_sphere(radius=1.05F, stacks=12, slices=20),
+      @scene.Mesh::uv_sphere(radius=1.05F, stacks=30, slices=48),
       "emit_white",
       0.0F,
       2.05F,
@@ -187,7 +187,7 @@ fn build_post_station(scene : @scene.Scene, store : Studio, z : Float) -> Unit {
       store,
       scene,
       "post-cyan",
-      @scene.Mesh::uv_sphere(radius=0.66F, stacks=10, slices=16),
+      @scene.Mesh::uv_sphere(radius=0.66F, stacks=20, slices=32),
       "emit_cyan",
       -1.95F,
       1.36F,
@@ -204,7 +204,7 @@ fn build_post_station(scene : @scene.Scene, store : Studio, z : Float) -> Unit {
       store,
       scene,
       "post-red",
-      @scene.Mesh::uv_sphere(radius=0.52F, stacks=10, slices=16),
+      @scene.Mesh::uv_sphere(radius=0.52F, stacks=20, slices=32),
       "emit_red",
       1.85F,
       1.18F,
@@ -221,7 +221,7 @@ fn build_post_station(scene : @scene.Scene, store : Studio, z : Float) -> Unit {
       store,
       scene,
       "post-spark",
-      @scene.Mesh::uv_sphere(radius=0.34F, stacks=8, slices=12),
+      @scene.Mesh::uv_sphere(radius=0.34F, stacks=14, slices=22),
       "emit_white",
       1.15F,
       3.0F,
@@ -318,7 +318,7 @@ fn build_codex_station(scene : @scene.Scene, store : Studio, z : Float) -> Unit 
       store,
       scene,
       "codex-core",
-      @scene.Mesh::uv_sphere(radius=0.52F, stacks=10, slices=16),
+      @scene.Mesh::uv_sphere(radius=0.52F, stacks=20, slices=32),
       "glow",
       0.0F,
       2.75F,
@@ -475,7 +475,7 @@ fn build_workbench(store : Studio, scene : @scene.Scene) -> Unit {
       scale=@moonmath.Vec3::new(1.06F, 0.05F, 1.06F),
     ),
   )
-  let sphere = @scene.Mesh::uv_sphere(radius=1.32F, stacks=18, slices=28)
+  let sphere = @scene.Mesh::uv_sphere(radius=1.32F, stacks=40, slices=64)
   ignore(
     add_spinner(
       store,
@@ -510,7 +510,7 @@ fn build_workbench(store : Studio, scene : @scene.Scene) -> Unit {
       0.0F,
     ),
   )
-  let comp = @scene.Mesh::uv_sphere(radius=0.82F, stacks=12, slices=20)
+  let comp = @scene.Mesh::uv_sphere(radius=0.82F, stacks=28, slices=44)
   ignore(
     add_spinner(
       store,
@@ -596,7 +596,7 @@ fn build_workbench(store : Studio, scene : @scene.Scene) -> Unit {
       store,
       scene,
       "wb-emit-warm",
-      @scene.Mesh::uv_sphere(radius=0.46F, stacks=10, slices=16),
+      @scene.Mesh::uv_sphere(radius=0.46F, stacks=18, slices=28),
       "glow",
       -1.6F,
       3.15F,
@@ -613,7 +613,7 @@ fn build_workbench(store : Studio, scene : @scene.Scene) -> Unit {
       store,
       scene,
       "wb-emit-cyan",
-      @scene.Mesh::uv_sphere(radius=0.36F, stacks=10, slices=16),
+      @scene.Mesh::uv_sphere(radius=0.36F, stacks=16, slices=24),
       "emit_cyan",
       2.3F,
       2.75F,
@@ -630,7 +630,7 @@ fn build_workbench(store : Studio, scene : @scene.Scene) -> Unit {
       store,
       scene,
       "wb-emit-red",
-      @scene.Mesh::uv_sphere(radius=0.3F, stacks=8, slices=12),
+      @scene.Mesh::uv_sphere(radius=0.3F, stacks=14, slices=22),
       "emit_red",
       0.5F,
       3.6F,

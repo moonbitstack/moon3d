@@ -103,7 +103,9 @@ The generated reference lives at
 [moonbitstack.github.io/moon3d/api.html](https://moonbitstack.github.io/moon3d/api.html),
 and the live browser workbench at
 [moonbitstack.github.io/moon3d/showcase.html](https://moonbitstack.github.io/moon3d/showcase.html)
-is drawn by this library compiled to JavaScript.
+is driven by this library compiled to JavaScript and presented through a
+full-resolution WebGL2 stage (the in-library CPU rasteriser takes over where
+WebGL2 is unavailable).
 
 ```text
 moon run src/examples/01-pbr-toon-scene   # PBR + Toon frame on the in-memory device

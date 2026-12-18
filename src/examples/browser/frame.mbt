@@ -8,6 +8,11 @@ priv struct FrameBuffer {
   mut height : Int32
   mut color : FixedArray[Byte]
   mut depth : FixedArray[Float]
+  // Per-vertex scratch reused across every mesh and frame.
+  mut vclip : FixedArray[Float]
+  mut vcol : FixedArray[Float]
+  mut vscl : FixedArray[Float]
+  mut vnorm : FixedArray[Float]
 }
 
 ///|
@@ -18,6 +23,10 @@ fn FrameBuffer::new(width : Int32, height : Int32) -> FrameBuffer {
     height,
     color: FixedArray::make(n * 4, b'\x00'),
     depth: FixedArray::make(n, 1.0F),
+    vclip: FixedArray::make(0, 0.0F),
+    vcol: FixedArray::make(0, 0.0F),
+    vscl: FixedArray::make(0, 0.0F),
+    vnorm: FixedArray::make(0, 0.0F),
   }
 }
 
@@ -38,6 +47,18 @@ fn FrameBuffer::resize(
 }
 
 ///|
+/// Grow the shared per-vertex buffers to at least `n` vertices.
+fn FrameBuffer::ensure_vertices(self : FrameBuffer, n : Int32) -> Unit {
+  if self.vclip.length() < n * 4 {
+    let size = if n > 256 { n * 2 } else { 512 }
+    self.vclip = FixedArray::make(size * 4, 0.0F)
+    self.vcol = FixedArray::make(size * 3, 0.0F)
+    self.vscl = FixedArray::make(size * 4, 0.0F)
+    self.vnorm = FixedArray::make(size * 3, 0.0F)
+  }
+}
+
+///|
 priv struct Palette {
   top : (Int32, Int32, Int32)
   horizon : (Int32, Int32, Int32)
@@ -50,14 +71,14 @@ fn palette(dark : Bool) -> Palette {
   if dark {
     {
       top: (6, 8, 15),
-      horizon: (23, 32, 54),
+      horizon: (17, 23, 39),
       bottom: (7, 9, 15),
       fog: (17, 23, 39),
     }
   } else {
     {
       top: (240, 233, 219),
-      horizon: (214, 199, 173),
+      horizon: (219, 208, 188),
       bottom: (198, 183, 158),
       fog: (219, 208, 188),
     }
@@ -96,16 +117,14 @@ fn clear_backdrop(fb : FrameBuffer, pal : Palette) -> Unit {
     let gb = g.to_byte()
     let bb = b.to_byte()
     let base = py * w * 4
+    let dbase = py * w
     for px in 0..<w {
       let i = base + px * 4
-      fb.color[i] = rb
-      fb.color[i + 1] = gb
-      fb.color[i + 2] = bb
-      fb.color[i + 3] = b'\xff'
-    }
-    for px in 0..<w {
-      let i = py * w + px
-      fb.depth[i] = 1.0F
+      fb.color.unsafe_set(i, rb)
+      fb.color.unsafe_set(i + 1, gb)
+      fb.color.unsafe_set(i + 2, bb)
+      fb.color.unsafe_set(i + 3, b'\xff')
+      fb.depth.unsafe_set(dbase + px, 1.0F)
     }
   }
 }
@@ -125,10 +144,23 @@ fn PostConfig::new() -> PostConfig {
 }
 
 ///|
+/// JavaScript turns the framebuffer's byte array into a Uint8Array in one
+/// native call instead of the checked scalar copy of `Bytes::from_array`.
+#cfg(target="js")
+extern "js" fn bytes_of_bytes_array(arr : FixedArray[Byte]) -> Bytes =
+  #| (a) => Uint8Array.from(a)
+
+///|
+#cfg(not(target="js"))
+fn bytes_of_bytes_array(arr : FixedArray[Byte]) -> Bytes {
+  Bytes::from_array(arr)
+}
+
+///|
 /// Build the ordered `PostStack` from the live settings and run it over the
 /// framebuffer, exactly as `Renderer3D::readback_rgba` does.
 fn apply_post(fb : FrameBuffer, cfg : PostConfig) -> Bytes {
-  let raw = Bytes::from_array(fb.color)
+  let raw = bytes_of_bytes_array(fb.color)
   let stack = @post.PostStack::new()
   if cfg.bloom > 0.004F {
     stack.push(@post.BloomPass::new(threshold=0.62F, intensity=cfg.bloom))

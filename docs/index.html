@@ -72,7 +72,7 @@
         <p class="lede" data-zh="父子变换、世界包围盒与一棵包围体层次树都收在 Scene 里。同一棵树既回答“哪些网格还在视锥内”，也回答“这条射线先击中谁”。">Parented transforms, world bounds and a bounding-volume hierarchy live in <code>Scene</code>. The same tree answers which meshes survive the frustum and which one a ray hits first.</p>
         <ul class="plate-points">
           <li data-zh="<b>视锥剔除。</b><code>Scene::visible_nodes</code> 依据世界包围盒构建 Bvh3，只返回与相机视锥相交的节点。"><b>Frustum culling.</b> <code>Scene::visible_nodes</code> builds a <code>Bvh3</code> over world bounds and returns the nodes that meet the camera frustum.</li>
-          <li data-zh="<b>射线拾取。</b><code>Scene::pick_ray</code> 沿 BVH 返回由近及远的命中，可直接用于点击选中与编辑。<b>Ray picking.</b> <code>Scene::pick_ray</code> walks the same BVH and returns nearest hits, ready for clicks and editor selection.</li>
+          <li data-zh="<b>射线拾取。</b><code>Scene::pick_ray</code> 沿 BVH 返回由近及远的命中，可直接用于点击选中与编辑。"><b>Ray picking.</b> <code>Scene::pick_ray</code> walks the same BVH and returns nearest hits, ready for clicks and editor selection.</li>
           <li data-zh="<b>两种相机。</b>透视与正交投影并存；<code>OrbitController</code> 管转台环绕，<code>FirstPersonController</code> 管飞行漫游。"><b>Two cameras.</b> Perspective and orthographic projection, with <code>OrbitController</code> for turntables and <code>FirstPersonController</code> for fly-throughs.</li>
         </ul>
         <div class="readout">

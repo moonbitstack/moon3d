@@ -2,6 +2,24 @@
 package "moonbitstack/moon3d/examples/browser"
 
 // Values
+pub fn m3d_gl_camera_pos() -> FixedArray[Float]
+
+pub fn m3d_gl_frame(Int32) -> Array[Float]
+
+pub fn m3d_gl_palette() -> FixedArray[Float]
+
+pub fn m3d_gl_shadow_depth() -> FixedArray[Float]
+
+pub fn m3d_gl_shadow_epoch() -> Int32
+
+pub fn m3d_gl_shadow_matrix() -> FixedArray[Float]
+
+pub fn m3d_gl_shadow_size() -> Int32
+
+pub fn m3d_gl_tri_count() -> Int32
+
+pub fn m3d_gl_view_proj() -> FixedArray[Float]
+
 pub fn m3d_orbit(Float, Float) -> Unit
 
 pub fn m3d_pick(Float, Float) -> String
@@ -33,6 +51,8 @@ pub fn m3d_set_station(Int32) -> Unit
 pub fn m3d_set_theme(Bool) -> Unit
 
 pub fn m3d_set_toon(Int32, Float) -> Unit
+
+pub fn m3d_set_viewport(Int32, Int32) -> Unit
 
 pub fn m3d_splits() -> String
 

@@ -1,5 +1,7 @@
 // moon3d studio runtime: theme, language, the live 3D stage and shared input rules.
 
+import { createGLRenderer } from './gl.js';
+
 const THEME_KEY = 'm3d.theme';
 const TZ_KEY = 'm3d.tz';
 const LANG_KEY = 'm3d.lang';
@@ -240,41 +242,88 @@ function initCopyButtons(root = document) {
 
 /* ---------- the 3D stage ---------- */
 async function boot(opts = {}) {
-  const canvas = document.getElementById('stage');
+  let canvas = document.getElementById('stage');
   if (!canvas) return null;
-  let M;
+  let rawM;
   try {
-    M = await import('../engine/moon3d.js');
+    rawM = await import('../engine/moon3d.js');
   } catch (err) {
     console.warn('moon3d engine is not built yet', err);
     return null;
   }
-  engine = M;
-  window.Moon3DStudio.engine = M;
-  const ctx = canvas.getContext('2d', { alpha: false });
-  const off = document.createElement('canvas');
-  const offCtx = off.getContext('2d');
-  let W = 0, H = 0, image = null;
+  // The pages call methods on `studio.M`; the wrapper lets the runtime watch
+  // the two settings the GPU presentation also consumes (post and theme).
+  const api = {};
+  for (const k of Object.keys(rawM)) api[k] = rawM[k];
+  let glr = null;
+  let postCfg = {
+    bloom: opts.post?.bloom ?? 0.0,
+    exposure: opts.post?.exposure ?? 1.55,
+    tonemap: opts.post?.tonemap ?? 1,
+    fxaa: !!opts.post?.fxaa,
+  };
+  api.m3d_set_post = (bloom, exposure, tonemap, fxaa) => {
+    postCfg = { bloom, exposure, tonemap, fxaa: !!fxaa };
+    rawM.m3d_set_post(bloom, exposure, tonemap, !!fxaa);
+    if (glr) glr.setPost(postCfg);
+  };
+  api.setTheme = (d) => {
+    rawM.m3d_set_theme(d);
+    if (glr) glr.setPalette(rawM.m3d_gl_palette());
+  };
+  api.m3d_set_theme = api.setTheme;
+  engine = api;
+  window.Moon3DStudio.engine = api;
+
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  M.m3d_set_motion(!reduce);
+  api.m3d_set_motion(!reduce);
   dark = resolveDark();
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  if (opts.mode != null) M.m3d_set_mode(opts.mode);
-  if (opts.station != null) M.m3d_set_station(opts.station);
-  M.m3d_set_theme(dark);
-  M.m3d_set_post(opts.post?.bloom ?? 0.0, opts.post?.exposure ?? 1.55, opts.post?.tonemap ?? 1, opts.post?.fxaa ?? false);
+  if (opts.mode != null) api.m3d_set_mode(opts.mode);
+  if (opts.station != null) api.m3d_set_station(opts.station);
+  api.m3d_set_theme(dark);
+  api.m3d_set_post(postCfg.bloom, postCfg.exposure, postCfg.tonemap, postCfg.fxaa);
+
+  try {
+    glr = createGLRenderer(canvas);
+  } catch (err) {
+    console.warn('WebGL2 stage unavailable', err);
+    glr = null;
+  }
+  let ctx = null, off = null, offCtx = null;
+  let W = 0, H = 0, image = null;
+  if (glr) {
+    glr.setPost(postCfg);
+    glr.setPalette(rawM.m3d_gl_palette());
+  } else {
+    // No GPU stage: keep the in-library CPU rasteriser as the fallback.
+    ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) {
+      const nc = canvas.cloneNode(false);
+      canvas.replaceWith(nc);
+      canvas = nc;
+      ctx = canvas.getContext('2d', { alpha: false });
+    }
+    off = document.createElement('canvas');
+    offCtx = off.getContext('2d');
+  }
 
   function resize() {
     const cw = window.innerWidth, ch = window.innerHeight;
+    if (glr) {
+      glr.resize(cw, ch);
+      api.m3d_set_viewport(cw, ch);
+      return;
+    }
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
-    const target = cw < 680 ? 0.62 : 0.42;
-    W = Math.max(260, Math.min(480, Math.round(cw * target)));
+    const scale = cw < 680 ? 1.0 : 0.82;
+    W = Math.max(260, Math.min(1280, Math.round(cw * scale)));
     H = Math.max(140, Math.round(W * ch / cw));
     off.width = W; off.height = H;
     image = offCtx.createImageData(W, H);
-    M.m3d_resize(W, H);
+    rawM.m3d_resize(W, H);
   }
   resize();
   let resizeTimer = 0;
@@ -294,7 +343,7 @@ async function boot(opts = {}) {
     const dx = e.clientX - lastX, dy = e.clientY - lastY;
     lastX = e.clientX; lastY = e.clientY;
     moved += Math.abs(dx) + Math.abs(dy);
-    M.m3d_orbit(-dx * 0.0058, dy * 0.0038);
+    api.m3d_orbit(-dx * 0.0058, dy * 0.0038);
   });
   const endDrag = (e) => {
     if (!dragging) return;
@@ -304,9 +353,9 @@ async function boot(opts = {}) {
       const r = canvas.getBoundingClientRect();
       const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
       const ny = 1 - ((e.clientY - r.top) / r.height) * 2;
-      const name = M.m3d_pick(nx, ny);
+      const name = api.m3d_pick(nx, ny);
       document.querySelectorAll('[data-pick]').forEach(el => { el.textContent = name ? name : '—'; });
-      if (opts.onPick) opts.onPick(name, M);
+      if (opts.onPick) opts.onPick(name, api);
       else if (name) announce(name);
     }
   };
@@ -316,7 +365,7 @@ async function boot(opts = {}) {
     window.addEventListener('wheel', (e) => {
       if (e.ctrlKey) return;
       e.preventDefault();
-      M.m3d_zoom(Math.max(-2.2, Math.min(2.2, e.deltaY * 0.0024)));
+      api.m3d_zoom(Math.max(-2.2, Math.min(2.2, e.deltaY * 0.0024)));
     }, { passive: false });
   }
 
@@ -335,6 +384,7 @@ async function boot(opts = {}) {
   let lastStats = 0;
   let frameNo = 0;
   let rafId = 0;
+  let glWarned = false;
   function frame(now) {
     rafId = requestAnimationFrame(frame);
     if (document.hidden) { last = now; return; }
@@ -343,22 +393,34 @@ async function boot(opts = {}) {
     frameNo++;
     // Reading pages paint every other frame: enough for a breathing backdrop.
     if (opts.calm && frameNo % 2 === 1) return;
-    let bytes;
-    try { bytes = M.m3d_render(dt); } catch (err) { console.warn('render failed', err); return; }
-    if (!bytes || bytes.length !== W * H * 4) return;
-    image.data.set(bytes);
-    offCtx.putImageData(image, 0, 0);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+    if (glr) {
+      try {
+        if (!glr.render(api, dt) && !glWarned) {
+          glWarned = true;
+          console.warn('moon3d WebGL2 frame was not drawn');
+        }
+      } catch (err) {
+        if (!glWarned) { glWarned = true; console.warn('moon3d WebGL2 render failed', err); }
+        return;
+      }
+    } else {
+      let bytes;
+      try { bytes = rawM.m3d_render(dt); } catch (err) { console.warn('render failed', err); return; }
+      if (!bytes || bytes.length !== W * H * 4) return;
+      image.data.set(bytes);
+      offCtx.putImageData(image, 0, 0);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+    }
     // anchors
     if (anchors.length) {
       const cw = window.innerWidth, ch = window.innerHeight;
       const active = document.body.dataset.zone;
       for (const a of anchors) {
         if (a.zone != null && active != null && String(a.zone) !== active) { a.el.classList.remove('show'); continue; }
-        const p = M.m3d_project(a.x, a.y, a.z).split(',');
+        const p = api.m3d_project(a.x, a.y, a.z).split(',');
         const sx = parseFloat(p[0]) * cw, sy = parseFloat(p[1]) * ch;
         const vis = p[2] === '1' && sx > 40 && sx < cw - 40 && sy > 80 && sy < ch - 40;
         if (vis) { a.el.style.left = sx.toFixed(1) + 'px'; a.el.style.top = sy.toFixed(1) + 'px'; a.el.classList.add('show'); }
@@ -368,21 +430,22 @@ async function boot(opts = {}) {
     if (now - lastStats > 240) {
       lastStats = now;
       try {
-        const s = JSON.parse(M.m3d_stats());
+        const s = JSON.parse(api.m3d_stats());
         document.querySelectorAll('[data-stat]').forEach(el => {
           const key = el.dataset.stat;
           if (key in s) el.textContent = typeof s[key] === 'number' ? String(s[key]) : String(s[key]);
         });
-        if (opts.onStats) opts.onStats(s, M);
+        if (opts.onStats) opts.onStats(s, api);
       } catch { /* ignore */ }
     }
   }
   rafId = requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
   return {
-    M,
+    M: api,
     render: () => { resize(); },
     stop: () => cancelAnimationFrame(rafId),
+    gpu: !!glr,
   };
 }
 
