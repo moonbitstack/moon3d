@@ -14,6 +14,7 @@ import {
 }
 
 import {
+  "moonbitstack/moon3d/laws",
   "moonbitstack/moonwgpu/hal/memory",
 } for "test"
 
