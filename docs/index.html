@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moon3d — A 3D Scene Graph and GPU Renderer for MoonBit</title>
+<meta name="description" content="moon3d is a lightweight 3D scene graph and GPU renderer for MoonBit: orbit cameras, PBR and Toon materials, cascaded lights, post-processing, glTF assembly. The whole page is a live 3D studio drawn by the library itself.">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-zh-title="moon3d — 面向 MoonBit 的 3D 场景图与 GPU 渲染器">
+<canvas id="stage" aria-label="Live 3D studio rendered by moon3d"></canvas>
+<div class="worldlabels" id="worldlabels" aria-hidden="true"></div>
+
+<header class="hud">
+  <div class="hud-in">
+    <a class="brand" href="index.html" aria-label="moon3d home">
+      <img src="assets/logo.svg" alt="moon3d emblem">
+      <span><b>moon3d</b><small data-zh="场景图 · GPU 渲染器">Scene graph · GPU renderer</small></span>
+    </a>
+    <nav class="nav-main" aria-label="Primary">
+      <a class="on" href="index.html" data-zh="主页">Home</a>
+      <a href="guide.html" data-zh="指南">Guide</a>
+      <a href="api.html" data-zh="API 参考">API</a>
+      <a href="showcase.html" data-zh="展示页">Showcase</a>
+      <a class="gh" href="https://github.com/moonbitstack/moon3d" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span data-zh="GitHub">GitHub</span>
+      </a>
+    </nav>
+    <div class="hud-tools">
+      <button class="pill" id="lang-btn" type="button" aria-label="Switch language"><b>中文</b></button>
+      <button class="pill" id="theme-btn" type="button" aria-label="Lighting and theme">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="3.4"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M12.8 3.2l-1.4 1.4M4.6 11.4l-1.4 1.4"/></svg>
+        <span>Lighting</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="world" id="home">
+
+  <section class="station hero" data-station="0" aria-label="Overview">
+    <div class="wrap3d">
+      <div class="plate hero-plate" style="--ry: 2.4deg; --rx: 1deg;">
+        <div class="hero-meta">
+          <span><i class="dot"></i>moonbitstack / moon3d</span>
+          <span data-zh="Apache-2.0">Apache-2.0</span>
+          <span data-zh="wasm · wasm-gc · js · native">wasm · wasm-gc · js · native</span>
+        </div>
+        <h1 data-zh="面向 MoonBit 的 <em>3D 场景图</em>与 GPU 渲染器。">A 3D <em>scene graph</em> and GPU renderer for MoonBit.</h1>
+        <p class="lede" data-zh="面向 MoonBit 的轻量三维渲染层：层级场景与 BVH 剔除拾取、轨道与第一人称相机、PBR 与三渲二 Toon 材质、级联方向光、后处理管线，以及 glTF 场景装配。此刻你看到的整页，正是由本库编译到浏览器后实时绘制的三维影棚。">A compact rendering layer for MoonBit: hierarchical scenes with BVH culling and ray picking, orbit and fly cameras, PBR and Toon materials, cascaded directional lighting, a post-processing stack, and glTF scene assembly. Everything you see here is one live 3D studio drawn by the library itself.</p>
+        <div class="hero-actions">
+          <a class="btn" href="guide.html"><span data-zh="打开指南">Open the guide</span> <span class="arr">→</span></a>
+          <a class="btn btn-ghost" href="showcase.html"><span data-zh="现场工作台">Live showcase</span></a>
+          <span class="scroll-hint" style="position:static" data-zh="拖拽画面环绕观察">Drag the stage to orbit</span>
+        </div>
+        <div class="hero-foot">
+          <span data-zh="场景 · 相机 · 材质 · 光源 · 后处理 · 规范">scene · camera · material · light · post · laws</span>
+          <span class="eq">/</span>
+          <span data-zh="向 moonsurf.Pass3D 输出">exports to moonsurf.Pass3D</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="station" data-station="1" id="scene" aria-label="Scene graph">
+    <div class="wrap3d">
+      <div class="plate" style="--ry: -3.4deg; --rx: 1.4deg;">
+        <p class="kicker" data-zh="01 · 场景图与相机">01 · Scene graph &amp; camera</p>
+        <h2 data-zh="每个物体，都是<em>同一棵树</em>上的节点。">Every object is a node in <em>one tree</em>.</h2>
+        <p class="lede" data-zh="父子变换、世界包围盒与一棵包围体层次树都收在 Scene 里。同一棵树既回答“哪些网格还在视锥内”，也回答“这条射线先击中谁”。">Parented transforms, world bounds and a bounding-volume hierarchy live in <code>Scene</code>. The same tree answers which meshes survive the frustum and which one a ray hits first.</p>
+        <ul class="plate-points">
+          <li data-zh="<b>视锥剔除。</b><code>Scene::visible_nodes</code> 依据世界包围盒构建 Bvh3，只返回与相机视锥相交的节点。"><b>Frustum culling.</b> <code>Scene::visible_nodes</code> builds a <code>Bvh3</code> over world bounds and returns the nodes that meet the camera frustum.</li>
+          <li data-zh="<b>射线拾取。</b><code>Scene::pick_ray</code> 沿 BVH 返回由近及远的命中，可直接用于点击选中与编辑。<b>Ray picking.</b> <code>Scene::pick_ray</code> walks the same BVH and returns nearest hits, ready for clicks and editor selection.</li>
+          <li data-zh="<b>两种相机。</b>透视与正交投影并存；<code>OrbitController</code> 管转台环绕，<code>FirstPersonController</code> 管飞行漫游。"><b>Two cameras.</b> Perspective and orthographic projection, with <code>OrbitController</code> for turntables and <code>FirstPersonController</code> for fly-throughs.</li>
+        </ul>
+        <div class="readout">
+          <span data-zh="当前拾取节点 <b class='hot' data-pick>—</b>">Picked node <b class="hot" data-pick>—</b></span>
+          <span data-zh="点击星轨上的形体试试">Click a shape on the constellation</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="station right" data-station="2" id="materials" aria-label="Materials">
+    <div class="wrap3d">
+      <div class="plate" style="--ry: 3deg; --rx: 1.2deg;">
+        <p class="kicker" data-zh="02 · 材质">02 · Materials</p>
+        <h2 data-zh="PBR 与三渲二共用<em>同一个 trait</em>。">PBR and Toon share <em>one trait</em>.</h2>
+        <p class="lede" data-zh="材质只做一件事：由法线、视线与光线求该点的颜色，并把参数打包进 uniform。材质注册表按名字绑定材质，节点只记名字；要新增着色模型，写一个闭包就够。">A material evaluates a surface colour from normal, view and light, then packs its uniforms for the GPU path. The registry binds names to materials, and nodes only refer to a name. A new shading model is one closure away.</p>
+        <div class="controls">
+          <div class="ctrl-grid">
+            <div class="ctrl-row">
+              <label for="pbr-metallic" data-zh="金属度">Metallic</label>
+              <input id="pbr-metallic" type="range" min="0" max="1" step="0.01" value="0.4">
+              <output id="pbr-metallic-out">0.40</output>
+            </div>
+            <div class="ctrl-row">
+              <label for="pbr-roughness" data-zh="粗糙度">Roughness</label>
+              <input id="pbr-roughness" type="range" min="0.04" max="1" step="0.01" value="0.22">
+              <output id="pbr-roughness-out">0.22</output>
+            </div>
+            <div class="ctrl-row">
+              <label for="toon-bands" data-zh="色阶数">Toon bands</label>
+              <input id="toon-bands" type="range" min="2" max="8" step="1" value="3">
+              <output id="toon-bands-out">3</output>
+            </div>
+            <div class="ctrl-row">
+              <label for="toon-rim" data-zh="轮廓光幂">Rim power</label>
+              <input id="toon-rim" type="range" min="0.5" max="6" step="0.1" value="2.6">
+              <output id="toon-rim-out">2.6</output>
+            </div>
+          </div>
+        </div>
+        <div class="readout">
+          <span>PBR <b>evaluate_pbr</b></span>
+          <span>TOON <b>evaluate_toon</b></span>
+          <span>CUSTOM <b>Material</b></span>
+          <span data-zh="拾取 <b class='hot' data-pick>—</b>">Picked <b class="hot" data-pick>—</b></span>
+        </div>
+        <p class="lede" style="margin-top:14px;font-size:13px" data-zh="三座基座上的球与环由引擎实时着色：拖动滑杆，金属球与 Toon 球的明暗会立刻变化；点击基座可经 BVH 拾取对应节点。">The three specimens are shaded live: drag a slider and the metal and cel spheres respond at once; click a pedestal to pick its node through the BVH.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="station" data-station="3" id="light" aria-label="Lights and cascades">
+    <div class="wrap3d">
+      <div class="plate" style="--ry: -3deg; --rx: 1.6deg;">
+        <p class="kicker" data-zh="03 · 光源与级联阴影">03 · Light &amp; cascades</p>
+        <h2 data-zh="一盏主光，切成<em>多级景深</em>。">One key light, split into <em>cascades</em>.</h2>
+        <p class="lede" data-zh="环境光托住暗部，方向光、点光与聚光灯补足其余照明。compute_csm_splits 把视距划成稳定的深度区间，让阴影分辨率随距离分配，而不是在一张大图上浪费。">Ambient light holds the shadow side while directional, point and spot lights do the rest. <code>compute_csm_splits</code> divides the view distance into stable depth ranges so shadow resolution follows distance instead of being spent on one huge map.</p>
+        <div class="controls">
+          <div class="ctrl-row">
+            <span class="lab" data-zh="级联层数">Cascades</span>
+            <div class="seg" role="group" aria-label="Cascade count">
+              <button type="button" data-cascade="1">1</button>
+              <button type="button" data-cascade="2">2</button>
+              <button type="button" data-cascade="3">3</button>
+              <button type="button" data-cascade="4" class="on">4</button>
+            </div>
+            <output id="cascade-out">4</output>
+          </div>
+          <div class="ctrl-row">
+            <label for="lambda" data-zh="划分 λ">Lambda</label>
+            <input id="lambda" type="range" min="0.1" max="1" step="0.01" value="0.72">
+            <output id="lambda-out">0.72</output>
+          </div>
+          <div class="ctrl-row">
+            <label for="light-intensity" data-zh="主光强度">Key light</label>
+            <input id="light-intensity" type="range" min="0.2" max="2" step="0.01" value="1.15">
+            <output id="light-intensity-out">1.15</output>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i></i>C0</span><span><i style="background:var(--plate-cyan)"></i>C1</span><span><i style="background:var(--plate-ink)"></i>C2</span><span><i style="background:var(--plate-soft)"></i>C3</span>
+        </div>
+        <div class="readout">
+          <span data-zh="各级远平面（米） <b id='splits-out' class='hot'>—</b>">Cascade far planes (m) <b id="splits-out" class="hot">—</b></span>
+        </div>
+        <p class="lede" style="margin-top:14px;font-size:13px" data-zh="基座上的每一圈，都由本库的 compute_csm_splits 实时算出，随层数、λ 与光照更新。">Every ring on the plinth is computed by the library's <code>compute_csm_splits</code>, live with the count, lambda and light.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="station right" data-station="4" id="post" aria-label="Post-processing">
+    <div class="wrap3d">
+      <div class="plate" style="--ry: 3.2deg; --rx: 1.4deg;">
+        <p class="kicker" data-zh="04 · 后处理">04 · Post-processing</p>
+        <h2 data-zh="画面要跑完整条<em>后处理栈</em>才算完成。">A frame is done only after the <em>stack</em>.</h2>
+        <p class="lede" data-zh="PostStack 按顺序处理 RGBA8 读回缓冲：泛光抬起自发光表面，ToneMapPass 完成 HDR 曝光映射（Reinhard 或 ACES Filmic），FXAA 收掉锯齿。同样的栈在 GPU 读回路径与这里的浏览器缓冲上共用。">A <code>PostStack</code> runs its passes in order over the RGBA8 read-back. Bloom lifts emissive surfaces, <code>ToneMapPass</code> maps exposure with Reinhard or ACES filmic, and <code>FxaaPass</code> smooths edges. The same stack serves the GPU read-back path and this browser stage.</p>
+        <div class="controls">
+          <div class="ctrl-grid">
+            <div class="ctrl-row">
+              <label for="bloom" data-zh="泛光">Bloom</label>
+              <input id="bloom" type="range" min="0" max="1.2" step="0.01" value="0.38">
+              <output id="bloom-out">0.38</output>
+            </div>
+            <div class="ctrl-row">
+              <label for="exposure" data-zh="曝光">Exposure</label>
+              <input id="exposure" type="range" min="0.5" max="2.8" step="0.01" value="1.55">
+              <output id="exposure-out">1.55</output>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="lab" data-zh="色调映射">Tone map</span>
+            <div class="seg" role="group" aria-label="Tone mapping operator">
+              <button type="button" data-tonemap="0">Reinhard</button>
+              <button type="button" data-tonemap="1" class="on">ACES filmic</button>
+            </div>
+            <output id="tonemap-out">ACES</output>
+          </div>
+          <div class="ctrl-row">
+            <span class="lab" data-zh="抗锯齿">FXAA</span>
+            <div><button type="button" class="toggle" id="fxaa-toggle" aria-pressed="false"><i></i><span data-zh="关闭">Off</span></button></div>
+            <output id="fxaa-out" data-zh="关">Off</output>
+          </div>
+        </div>
+        <div class="readout">
+          <span data-zh="绘制 <b data-stat='draws'>0</b>">Draws <b data-stat="draws">0</b></span>
+          <span data-zh="三角形 <b data-stat='triangles'>0</b>">Triangles <b data-stat="triangles">0</b></span>
+          <span data-zh="剔除 <b data-stat='culled'>0</b>">Culled <b data-stat="culled">0</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="station center" data-station="5" id="build" aria-label="Get started">
+    <div class="wrap3d" style="width:min(720px,100%)">
+      <div class="plate" style="--ry: 0deg; --rx: 1deg;">
+        <p class="kicker" data-zh="05 · 带走它">05 · Take it with you</p>
+        <h2 data-zh="十几行代码，<em>点亮</em>第一个场景。">A dozen lines to a <em>lit</em> scene.</h2>
+        <p class="lede" data-zh="在任意 MoonBit 项目里加入 moonbitstack/moon3d，把已有的 moonwgpu 设备交给 Renderer3D，注册材质、挂上网格，然后渲染、读回、交给下一步。">Add <code>moonbitstack/moon3d</code> to any MoonBit project, hand your existing <code>moonwgpu</code> device to <code>Renderer3D</code>, register materials, attach meshes, then render, read back and hand the frame on.</p>
+        <div class="code">
+          <div class="code-top"><span><b>quick_start.mbt</b></span><span class="lang">MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt">fn quick_start(device : @moonwgpu.Device) -&gt; Unit {
+  let renderer = try! @moon3d.Renderer3D::new(device, 128, 96)
+  let scene = @moon3d.new_scene()
+  scene.materials.register(
+    "gold",
+    @moon3d.pbr(
+      albedo=@moonrgba.Color::rgb(255, 170, 56),
+      metallic=0.4F,
+      roughness=0.22F,
+    ),
+  )
+  scene.materials.register(
+    "cel",
+    @moon3d.toon(albedo=@moonrgba.Color::rgb(96, 186, 248), bands=3),
+  )
+  ignore(
+    scene.add_node(
+      "cube",
+      transform=@scene.Transform::from_translation(
+        @moonmath.Vec3::new(0.0F, 0.0F, -2.0F),
+      ),
+      mesh=@moon3d.cube(size=1.2F),
+      material_name="gold",
+    ),
+  )
+  ignore(
+    scene.add_node(
+      "sphere",
+      transform=@scene.Transform::from_translation(
+        @moonmath.Vec3::new(1.6F, 0.4F, -3.4F),
+      ),
+      mesh=@moon3d.uv_sphere(radius=0.8F),
+      material_name="cel",
+    ),
+  )
+  let cam = @moon3d.new_camera(
+    position=@moonmath.Vec3::new(0.0F, 1.2F, 4.5F),
+    target=@moonmath.Vec3::new(0.0F, 0.0F, -2.0F),
+    aspect=128.0F / 96.0F,
+  )
+  let stats = try! renderer.render(scene, cam, @moon3d.new_light_rig())
+  ignore(stats)
+}</pre>
+        </div>
+        <div class="cta-row">
+          <a class="btn" href="guide.html"><span data-zh="读指南">Read the guide</span> <span class="arr">→</span></a>
+          <a class="btn btn-ghost" href="api.html" data-zh="API 参考">API reference</a>
+          <a class="btn btn-ghost" href="showcase.html" data-zh="现场工作台">Live showcase</a>
+          <a class="btn btn-ghost" href="https://mooncakes.io/docs/moonbitstack/moon3d" rel="noopener">mooncakes</a>
+        </div>
+        <div class="chips" style="margin-top:20px">
+          <span class="chip" data-zh="4 个目标后端">4 targets</span>
+          <span class="chip" data-zh="形式化不变量 · moon prove">formal invariants · moon prove</span>
+          <span class="chip" data-zh="glTF 场景装配">glTF assembly</span>
+          <span class="chip" data-zh="技能文档 SKILL.md">agent skill SKILL.md</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-plate">
+    <div class="fbrand">
+      <img src="assets/logo.svg" alt="moon3d emblem">
+      <span><b>moon3d</b><span data-zh="场景图 · 相机 · PBR / Toon · 光照 · 后处理">scene graph · camera · PBR / Toon · light · post</span></span>
+    </div>
+    <div class="foot-links">
+      <a href="guide.html" data-zh="指南">Guide</a>
+      <a href="api.html" data-zh="API">API</a>
+      <a href="showcase.html" data-zh="展示">Showcase</a>
+      <a href="https://github.com/moonbitstack/moon3d" rel="noopener">GitHub</a>
+      <a href="https://mooncakes.io/docs/moonbitstack/moon3d" rel="noopener">mooncakes</a>
+    </div>
+  </div>
+</footer>
+
+<div class="engine-pill" aria-hidden="true">
+  <span class="live"></span>
+  <span>LIVE <b data-stat="draws">0</b> DRAWS · <b data-stat="triangles">0</b> TRIS · <b data-stat="culled">0</b> CULLED</span>
+  <span class="hide-sm">· <b data-stat="material">pbr</b></span>
+</div>
+<div class="scroll-hint" id="scroll-hint">Scroll to travel</div>
+
+<script type="module" src="assets/studio.js"></script>
+<script type="module">
+  const studio = await window.Moon3DStudio.boot({
+    mode: 0,
+    station: 0,
+    post: { bloom: 0.38, exposure: 1.55, tonemap: 1, fxaa: false },
+    anchors: [
+      { x: -3.15, y: 3.25, z: -50.8, zone: 2, html: 'PBR · <b>gold</b>' },
+      { x: 0, y: 3.35, z: -50.8, zone: 2, html: 'TOON · <b>3 bands</b>' },
+      { x: 3.15, y: 3.25, z: -50.8, zone: 2, html: 'CUSTOM · <b>silk</b>' },
+      { x: 0, y: 4.6, z: -74, zone: 3, html: 'KEY LIGHT · <b>cascades</b>' },
+    ],
+  });
+  if (!studio) throw new Error('engine missing');
+
+  const sections = [...document.querySelectorAll('[data-station]')];
+  let active = -1;
+  function syncStation() {
+    let best = 0, bd = Infinity;
+    sections.forEach((s, i) => {
+      const r = s.getBoundingClientRect();
+      const d = Math.abs(r.top + r.height / 2 - innerHeight / 2);
+      if (d < bd) { bd = d; best = i; }
+    });
+    if (best !== active) {
+      active = best;
+      document.body.dataset.zone = String(best);
+      studio.M.m3d_set_station(best);
+    }
+  }
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; syncStation(); });
+  }, { passive: true });
+  syncStation();
+
+  const $ = (id) => document.getElementById(id);
+  const M = studio.M;
+  let tonemap = 1;
+  function wireRange(id, digits, fn) {
+    const el = $(id), out = $(id + '-out');
+    const run = () => {
+      const v = parseFloat(el.value);
+      out.textContent = digits === 0 ? String(Math.round(v)) : v.toFixed(digits);
+      fn(v);
+    };
+    el.addEventListener('input', run);
+    run();
+  }
+  wireRange('pbr-metallic', 2, v => M.m3d_set_pbr(v, parseFloat($('pbr-roughness').value)));
+  wireRange('pbr-roughness', 2, v => M.m3d_set_pbr(parseFloat($('pbr-metallic').value), v));
+  wireRange('toon-bands', 0, v => M.m3d_set_toon(Math.round(v), parseFloat($('toon-rim').value)));
+  wireRange('toon-rim', 1, v => M.m3d_set_toon(Math.round(parseFloat($('toon-bands').value)), v));
+  wireRange('lambda', 2, v => {
+    const c = parseInt(document.querySelector('[data-cascade].on').dataset.cascade, 10);
+    M.m3d_set_cascades(c, v);
+    refreshSplits();
+  });
+  wireRange('light-intensity', 2, v => M.m3d_set_light(v));
+  wireRange('bloom', 2, v => pushPost());
+  wireRange('exposure', 2, v => pushPost());
+
+  function refreshSplits() {
+    try {
+      const arr = JSON.parse(M.m3d_splits());
+      $('splits-out').textContent = arr.map((x, i) => 'C' + i + ' ' + Number(x).toFixed(1)).join(' · ');
+    } catch (e) { /* ignore */ }
+  }
+  document.querySelectorAll('[data-cascade]').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-cascade]').forEach(b => b.classList.toggle('on', b === btn));
+    const c = parseInt(btn.dataset.cascade, 10);
+    $('cascade-out').textContent = String(c);
+    M.m3d_set_cascades(c, parseFloat($('lambda').value));
+    refreshSplits();
+  }));
+
+  function pushPost() {
+    M.m3d_set_post(
+      parseFloat($('bloom').value),
+      parseFloat($('exposure').value),
+      tonemap,
+      $('fxaa-toggle').classList.contains('on'),
+    );
+  }
+  document.querySelectorAll('[data-tonemap]').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-tonemap]').forEach(b => b.classList.toggle('on', b === btn));
+    tonemap = parseInt(btn.dataset.tonemap, 10);
+    $('tonemap-out').textContent = tonemap === 0 ? 'Reinhard' : 'ACES';
+    pushPost();
+  }));
+  const fx = $('fxaa-toggle');
+  fx.addEventListener('click', () => {
+    const on = fx.classList.toggle('on');
+    fx.setAttribute('aria-pressed', String(on));
+    const label = fx.querySelector('span');
+    const isZh = document.documentElement.lang.startsWith('zh');
+    label.textContent = isZh ? (on ? '开启' : '关闭') : (on ? 'On' : 'Off');
+    $('fxaa-out').textContent = isZh ? (on ? '开' : '关') : (on ? 'On' : 'Off');
+    pushPost();
+  });
+  refreshSplits();
+  pushPost();
+</script>
+</body>
+</html>
