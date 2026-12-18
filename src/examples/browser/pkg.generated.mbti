@@ -1,0 +1,49 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moon3d/examples/browser"
+
+// Values
+pub fn m3d_orbit(Float, Float) -> Unit
+
+pub fn m3d_pick(Float, Float) -> String
+
+pub fn m3d_project(Float, Float, Float) -> String
+
+pub fn m3d_render(Int32) -> Bytes
+
+pub fn m3d_reset_view() -> Unit
+
+pub fn m3d_resize(Int32, Int32) -> Unit
+
+pub fn m3d_set_cascades(Int32, Float) -> Unit
+
+pub fn m3d_set_light(Float) -> Unit
+
+pub fn m3d_set_material(Int32) -> Unit
+
+pub fn m3d_set_mode(Int32) -> Unit
+
+pub fn m3d_set_motion(Bool) -> Unit
+
+pub fn m3d_set_pbr(Float, Float) -> Unit
+
+pub fn m3d_set_post(Float, Float, Int32, Bool) -> Unit
+
+pub fn m3d_set_station(Int32) -> Unit
+
+pub fn m3d_set_theme(Bool) -> Unit
+
+pub fn m3d_set_toon(Int32, Float) -> Unit
+
+pub fn m3d_splits() -> String
+
+pub fn m3d_stats() -> String
+
+pub fn m3d_zoom(Float) -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

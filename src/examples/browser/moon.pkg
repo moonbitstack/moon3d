@@ -1,0 +1,17 @@
+import {
+  "moonbitlang/core/math",
+  "moonbitstack/moon3d",
+  "moonbitstack/moon3d/camera",
+  "moonbitstack/moon3d/light",
+  "moonbitstack/moon3d/material",
+  "moonbitstack/moon3d/post",
+  "moonbitstack/moon3d/scene",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonrgba",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")
