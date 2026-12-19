@@ -42,7 +42,7 @@
 
   <section class="station hero" data-station="0" aria-label="Overview">
     <div class="wrap3d">
-      <div class="plate hero-plate" style="--ry: 2.4deg; --rx: 1deg;">
+      <div class="plate hero-plate" style="--ry: 9deg; --rx: 2.2deg;">
         <div class="hero-meta">
           <span><i class="dot"></i>moonbitstack / moon3d</span>
           <span data-zh="Apache-2.0">Apache-2.0</span>
@@ -66,7 +66,7 @@
 
   <section class="station" data-station="1" id="scene" aria-label="Scene graph">
     <div class="wrap3d">
-      <div class="plate" style="--ry: -3.4deg; --rx: 1.4deg;">
+      <div class="plate" style="--ry: 9.5deg; --rx: 2deg;">
         <p class="kicker" data-zh="01 · 场景图与相机">01 · Scene graph &amp; camera</p>
         <h2 data-zh="每个物体，都是<em>同一棵树</em>上的节点。">Every object is a node in <em>one tree</em>.</h2>
         <p class="lede" data-zh="父子变换、世界包围盒与一棵包围体层次树都收在 Scene 里。同一棵树既回答“哪些网格还在视锥内”，也回答“这条射线先击中谁”。">Parented transforms, world bounds and a bounding-volume hierarchy live in <code>Scene</code>. The same tree answers which meshes survive the frustum and which one a ray hits first.</p>
@@ -85,7 +85,7 @@
 
   <section class="station right" data-station="2" id="materials" aria-label="Materials">
     <div class="wrap3d">
-      <div class="plate" style="--ry: 3deg; --rx: 1.2deg;">
+      <div class="plate" style="--ry: -9.5deg; --rx: 2deg;">
         <p class="kicker" data-zh="02 · 材质">02 · Materials</p>
         <h2 data-zh="PBR 与三渲二共用<em>同一个 trait</em>。">PBR and Toon share <em>one trait</em>.</h2>
         <p class="lede" data-zh="材质只做一件事：由法线、视线与光线求该点的颜色，并把参数打包进 uniform。材质注册表按名字绑定材质，节点只记名字；要新增着色模型，写一个闭包就够。">A material evaluates a surface colour from normal, view and light, then packs its uniforms for the GPU path. The registry binds names to materials, and nodes only refer to a name. A new shading model is one closure away.</p>
@@ -126,7 +126,7 @@
 
   <section class="station" data-station="3" id="light" aria-label="Lights and cascades">
     <div class="wrap3d">
-      <div class="plate" style="--ry: -3deg; --rx: 1.6deg;">
+      <div class="plate" style="--ry: 9deg; --rx: 2.2deg;">
         <p class="kicker" data-zh="03 · 光源与级联阴影">03 · Light &amp; cascades</p>
         <h2 data-zh="一盏主光，切成<em>多级景深</em>。">One key light, split into <em>cascades</em>.</h2>
         <p class="lede" data-zh="环境光托住暗部，方向光、点光与聚光灯补足其余照明。compute_csm_splits 把视距划成稳定的深度区间，让阴影分辨率随距离分配，而不是在一张大图上浪费。">Ambient light holds the shadow side while directional, point and spot lights do the rest. <code>compute_csm_splits</code> divides the view distance into stable depth ranges so shadow resolution follows distance instead of being spent on one huge map.</p>
@@ -165,7 +165,7 @@
 
   <section class="station right" data-station="4" id="post" aria-label="Post-processing">
     <div class="wrap3d">
-      <div class="plate" style="--ry: 3.2deg; --rx: 1.4deg;">
+      <div class="plate" style="--ry: -9.5deg; --rx: 2.2deg;">
         <p class="kicker" data-zh="04 · 后处理">04 · Post-processing</p>
         <h2 data-zh="画面要跑完整条<em>后处理栈</em>才算完成。">A frame is done only after the <em>stack</em>.</h2>
         <p class="lede" data-zh="PostStack 按顺序处理 RGBA8 读回缓冲：泛光抬起自发光表面，ToneMapPass 完成 HDR 曝光映射（Reinhard 或 ACES Filmic），FXAA 收掉锯齿。同样的栈在 GPU 读回路径与这里的浏览器缓冲上共用。">A <code>PostStack</code> runs its passes in order over the RGBA8 read-back. Bloom lifts emissive surfaces, <code>ToneMapPass</code> maps exposure with Reinhard or ACES filmic, and <code>FxaaPass</code> smooths edges. The same stack serves the GPU read-back path and this browser stage.</p>
@@ -207,7 +207,7 @@
 
   <section class="station center" data-station="5" id="build" aria-label="Get started">
     <div class="wrap3d" style="width:min(720px,100%)">
-      <div class="plate" style="--ry: 0deg; --rx: 1deg;">
+      <div class="plate" style="--ry: 0deg; --rx: 2deg;">
         <p class="kicker" data-zh="05 · 带走它">05 · Take it with you</p>
         <h2 data-zh="十几行代码，<em>点亮</em>第一个场景。">A dozen lines to a <em>lit</em> scene.</h2>
         <p class="lede" data-zh="在任意 MoonBit 项目里加入 moonbitstack/moon3d，把已有的 moonwgpu 设备交给 Renderer3D，注册材质、挂上网格，然后渲染、读回、交给下一步。">Add <code>moonbitstack/moon3d</code> to any MoonBit project, hand your existing <code>moonwgpu</code> device to <code>Renderer3D</code>, register materials, attach meshes, then render, read back and hand the frame on.</p>
@@ -295,6 +295,14 @@
   <span>LIVE <b data-stat="draws">0</b> DRAWS · <b data-stat="triangles">0</b> TRIS · <b data-stat="culled">0</b> CULLED</span>
   <span class="hide-sm">· <b data-stat="material">pbr</b></span>
 </div>
+<nav class="way-rail" aria-label="3D station waypoints">
+  <button type="button" class="way-pip is-active" data-way="0">00</button>
+  <button type="button" class="way-pip" data-way="1">01</button>
+  <button type="button" class="way-pip" data-way="2">02</button>
+  <button type="button" class="way-pip" data-way="3">03</button>
+  <button type="button" class="way-pip" data-way="4">04</button>
+  <button type="button" class="way-pip" data-way="5">05</button>
+</nav>
 <div class="scroll-hint" id="scroll-hint">Scroll to travel</div>
 
 <script type="module" src="assets/studio.js"></script>
@@ -304,15 +312,25 @@
     station: 0,
     post: { bloom: 0.38, exposure: 1.55, tonemap: 1, fxaa: false },
     anchors: [
+      { x: 0, y: 3.9, z: -1.1, zone: 0, html: 'ASTROLABE · <b>PBR core</b>' },
+      { x: 2.6, y: 2.8, z: -1.1, zone: 0, html: 'GIMBAL · <b>dual orbit</b>' },
+      { x: 3.5, y: 2.55, z: -1.9, zone: 0, html: 'COMPANION · <b>cel shade</b>' },
+      { x: 0, y: 3.4, z: -26, zone: 1, html: 'BVH ROOT · <b>pickable</b>' },
       { x: -3.15, y: 3.25, z: -50.8, zone: 2, html: 'PBR · <b>gold</b>' },
       { x: 0, y: 3.35, z: -50.8, zone: 2, html: 'TOON · <b>3 bands</b>' },
       { x: 3.15, y: 3.25, z: -50.8, zone: 2, html: 'CUSTOM · <b>silk</b>' },
       { x: 0, y: 4.6, z: -74, zone: 3, html: 'KEY LIGHT · <b>cascades</b>' },
+      { x: 0, y: 3.4, z: -98, zone: 4, html: 'POST STACK · <b>ACES + bloom</b>' },
     ],
   });
   if (!studio) throw new Error('engine missing');
 
   const sections = [...document.querySelectorAll('[data-station]')];
+  const wayPips = [...document.querySelectorAll('[data-way]')];
+  wayPips.forEach(btn => btn.addEventListener('click', () => {
+    const idx = parseInt(btn.dataset.way, 10);
+    if (sections[idx]) sections[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
   let active = -1;
   function syncStation() {
     let best = 0, bd = Infinity;
@@ -324,6 +342,7 @@
     if (best !== active) {
       active = best;
       document.body.dataset.zone = String(best);
+      wayPips.forEach((p, i) => p.classList.toggle('is-active', i === best));
       studio.M.m3d_set_station(best);
     }
   }

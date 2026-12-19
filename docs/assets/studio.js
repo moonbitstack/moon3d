@@ -470,6 +470,20 @@ ready(() => {
   applyLang(lang);
   initRanges();
   initCopyButtons();
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let pRaf = 0, mx = 0, my = 0;
+    window.addEventListener('pointermove', (e) => {
+      mx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      my = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+      if (!pRaf) {
+        pRaf = requestAnimationFrame(() => {
+          pRaf = 0;
+          document.documentElement.style.setProperty('--mx', mx.toFixed(3));
+          document.documentElement.style.setProperty('--my', my.toFixed(3));
+        });
+      }
+    }, { passive: true });
+  }
   const langBtn = document.getElementById('lang-btn');
   if (langBtn) langBtn.addEventListener('click', () => applyLang(lang === 'zh' ? 'en' : 'zh'));
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (themePref === 'system') applyTheme(); });

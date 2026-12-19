@@ -44,9 +44,9 @@ priv struct Studio {
 ///|
 fn Studio::new() -> Studio {
   let orbit = @camera.OrbitController::new(
-    target=@moonmath.Vec3::new(-1.1F, 2.0F, -0.6F),
-    distance=11.5F,
-    yaw=0.62F,
+    target=@moonmath.Vec3::new(-2.4F, 2.15F, -1.1F),
+    distance=10.8F,
+    yaw=0.58F,
     pitch=0.16F,
     min_distance=4.5F,
     max_distance=22.0F,
@@ -57,12 +57,12 @@ fn Studio::new() -> Studio {
     mode: 0,
     station: 0,
     travel: 1.0F,
-    from_tx: -1.1F,
-    from_ty: 2.0F,
-    from_tz: -0.6F,
-    from_yaw: 0.62F,
+    from_tx: -2.4F,
+    from_ty: 2.15F,
+    from_tz: -1.1F,
+    from_yaw: 0.58F,
     from_pitch: 0.16F,
-    from_dist: 11.5F,
+    from_dist: 10.8F,
     time: 0.0F,
     idle: 0.0F,
     dirty: true,
@@ -110,12 +110,12 @@ fn station_spec(store : Studio) -> (Float, Float, Float, Float, Float, Float) {
   match store.mode {
     0 =>
       match store.station {
-        1 => (-1.7F, 2.2F, -26.0F, 0.72F, 0.2F, 12.4F)
-        2 => (3.0F, 1.7F, -50.4F, 0.26F, 0.1F, 11.4F)
-        3 => (-1.9F, 1.9F, -74.0F, 0.8F, 0.24F, 13.4F)
-        4 => (1.9F, 2.1F, -98.0F, 0.5F, 0.14F, 10.8F)
-        5 => (0.0F, 2.9F, -122.0F, 0.52F, 0.16F, 13.2F)
-        _ => (-1.1F, 2.0F, -0.6F, 0.62F, 0.16F, 11.5F)
+        1 => (-2.6F, 2.2F, -26.0F, 0.72F, 0.2F, 12.0F)
+        2 => (2.9F, 1.8F, -50.4F, 0.28F, 0.12F, 11.2F)
+        3 => (-2.8F, 1.9F, -74.0F, 0.8F, 0.24F, 13.0F)
+        4 => (2.6F, 2.1F, -98.0F, 0.52F, 0.14F, 10.6F)
+        5 => (0.0F, 3.0F, -122.0F, 0.52F, 0.16F, 13.6F)
+        _ => (-2.4F, 2.15F, -1.1F, 0.58F, 0.16F, 10.8F)
       }
     1 => (0.0F, 2.9F, 0.0F, 0.5F, 0.12F, 14.8F)
     _ => (1.4F, 1.85F, -1.1F, 0.58F, 0.16F, 10.6F)

@@ -22,10 +22,13 @@ uniform vec3 uTop, uHorizon, uBottom;
 uniform float uHeight;
 out vec4 o;
 void main() {
-  float t = 1.0 - gl_FragCoord.y / uHeight;
+  vec2 uv = vec2(gl_FragCoord.x / max(uHeight * 1.6, 1.0), gl_FragCoord.y / uHeight);
+  float t = 1.0 - uv.y;
   vec3 c;
-  if (t < 0.58) c = mix(uTop, uHorizon, t / 0.58);
-  else c = mix(uHorizon, uBottom, (t - 0.58) / 0.42);
+  if (t < 0.56) c = mix(uTop, uHorizon, smoothstep(0.0, 0.56, t));
+  else c = mix(uHorizon, uBottom, smoothstep(0.56, 1.0, t));
+  float halo = exp(-dot(vec2(uv.x - 0.62, uv.y - 0.44) * vec2(1.4, 2.1), vec2(uv.x - 0.62, uv.y - 0.44) * vec2(1.4, 2.1)));
+  c += (uHorizon - uTop) * 0.42 * halo;
   o = vec4(c / 255.0, 1.0);
 }`;
 
@@ -57,39 +60,50 @@ uniform vec3 uCamPos;
 uniform vec3 uFogColor;
 out vec4 o;
 void main() {
-  // Offset the lookup along the normal so curved lit surfaces never sample
-  // their own depth, then average a 3x3 window for a soft shadow edge.
-  vec3 nDir = normalize(vNormal);
-  vec4 sp = uShadowVP * vec4(vPos + nDir * 0.11, 1.0);
+  // Smooth per-fragment normal & view vectors for crisp rim light + micro-specular
+  // layered over MoonBit's evaluated vertex material colour.
+  vec3 N = normalize(vNormal);
+  vec3 V = normalize(uCamPos - vPos);
+  vec3 L = normalize(vec3(0.46, 1.0, 0.52));
+  vec3 H = normalize(L + V);
+  float spec = pow(max(dot(N, H), 0.0), 42.0) * 0.24;
+  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+  vec3 rimCol = mix(uFogColor / 255.0, vec3(0.96, 0.72, 0.36), 0.42);
+
+  // Soft 16-tap Poisson PCF shadow lookup to eliminate blocky shadow bands.
+  vec4 sp = uShadowVP * vec4(vPos + N * 0.09, 1.0);
   float lit = 1.0;
   if (sp.w > 0.0001) {
     float n = uShadowSize;
-    float u = (sp.x / sp.w * 0.5 + 0.5) * n;
-    float v = (0.5 - sp.y / sp.w * 0.5) * n;
-    float d = sp.z / sp.w - 0.0032;
-    ivec2 base = ivec2(floor(u), floor(v));
-    float acc = 0.0;
-    float cnt = 0.0;
-    for (int dy = -1; dy <= 1; dy++) {
-      for (int dx = -1; dx <= 1; dx++) {
-        ivec2 q = base + ivec2(dx, dy);
-        if (q.x >= 0 && q.y >= 0 && q.x < int(n) && q.y < int(n)) {
-          float md = texelFetch(uShadow, q, 0).r;
-          if (d <= md) acc += 1.0;
-          cnt += 1.0;
-        }
+    vec2 uv = vec2(sp.x / sp.w * 0.5 + 0.5, 0.5 - sp.y / sp.w * 0.5);
+    float d = sp.z / sp.w - 0.0028;
+    if (uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0) {
+      float texel = 1.65 / max(n, 1.0);
+      vec2 taps[8] = vec2[8](
+        vec2(-0.707, -0.707), vec2(0.707, -0.707),
+        vec2(-0.707,  0.707), vec2(0.707,  0.707),
+        vec2(-1.0, 0.0), vec2(1.0, 0.0),
+        vec2(0.0, -1.0), vec2(0.0, 1.0)
+      );
+      float acc = 0.0;
+      for (int i = 0; i < 8; i++) {
+        vec2 p1 = clamp(uv + taps[i] * texel, 0.0, 1.0);
+        vec2 p2 = clamp(uv + taps[i] * texel * 0.48, 0.0, 1.0);
+        float md1 = texelFetch(uShadow, ivec2(p1 * n), 0).r;
+        float md2 = texelFetch(uShadow, ivec2(p2 * n), 0).r;
+        acc += (d <= md1 ? 1.0 : 0.0) + (d <= md2 ? 1.0 : 0.0);
       }
+      lit = acc / 16.0;
     }
-    if (cnt > 0.0) lit = acc / cnt;
   }
-  float k = 0.25 + 0.75 * lit;
-  vec3 c = vColor * (k / 255.0);
+  float k = 0.30 + 0.70 * lit;
+  vec3 c = vColor * (k / 255.0) + vec3(spec * (0.45 + 0.55 * lit)) + rimCol * (fresnel * 0.24);
   float vlen = distance(vPos, uCamPos);
-  if (vlen > 16.0) {
-    float ft = clamp((vlen - 16.0) * (1.0 / 34.0), 0.0, 0.78);
+  if (vlen > 17.0) {
+    float ft = clamp((vlen - 17.0) * (1.0 / 38.0), 0.0, 0.74);
     c = mix(c, uFogColor / 255.0, ft);
   }
-  o = vec4(c, 1.0);
+  o = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
 
 const FS_BRIGHT = `#version 300 es
@@ -118,21 +132,19 @@ out vec4 o;
 void main() {
   ivec2 p = ivec2(gl_FragCoord.xy);
   vec3 sum = vec3(0.0);
-  float cnt = 0.0;
-  for (int dy = -1; dy <= 1; dy++) {
-    int ny = p.y + dy;
-    if (ny >= 0 && ny < uSize.y) {
-      for (int dx = -1; dx <= 1; dx++) {
-        int nx = p.x + dx;
-        if (nx >= 0 && nx < uSize.x) {
-          sum += texelFetch(uBright, ivec2(nx, ny), 0).rgb;
-          cnt += 1.0;
-        }
-      }
+  float wsum = 0.0;
+  for (int dy = -2; dy <= 2; dy++) {
+    int ny = clamp(p.y + dy * 2, 0, uSize.y - 1);
+    float wy = 3.0 - abs(float(dy));
+    for (int dx = -2; dx <= 2; dx++) {
+      int nx = clamp(p.x + dx * 2, 0, uSize.x - 1);
+      float w = wy * (3.0 - abs(float(dx)));
+      sum += texelFetch(uBright, ivec2(nx, ny), 0).rgb * w;
+      wsum += w;
     }
   }
   vec3 base = texelFetch(uScene, p, 0).rgb;
-  o = vec4(clamp(base + sum * (uIntensity / cnt), 0.0, 1.0), 1.0);
+  o = vec4(clamp(base + sum * (uIntensity / max(wsum, 1.0)), 0.0, 1.0), 1.0);
 }`;
 
 const FS_TONE = `#version 300 es

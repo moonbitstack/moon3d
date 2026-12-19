@@ -219,8 +219,8 @@ fn build_hero(
       scale=@moonmath.Vec3::new(1.06F, 0.07F, 1.06F),
     ),
   )
-  // Tilted orbit ring around the hero orb.
-  let ring = mesh_torus(2.45F, 0.075F, 48, 10)
+  // Dual counter-rotating astrolabe gimbal rings around the hero orb.
+  let ring = mesh_torus(2.45F, 0.075F, 64, 12)
   ignore(
     add_spinner(
       store,
@@ -234,8 +234,38 @@ fn build_hero(
       q_axis(@moonmath.Vec3::unit_x(), 1.08F),
       @moonmath.Vec3::one(),
       @moonmath.Vec3::unit_y(),
-      0.14F,
+      0.16F,
       0.0F,
+    ),
+  )
+  let outer_ring = mesh_torus(3.05F, 0.048F, 64, 10)
+  ignore(
+    add_spinner(
+      store,
+      scene,
+      "hero-ring-outer",
+      outer_ring,
+      "custom_show",
+      0.0F,
+      2.34F,
+      z - 1.1F,
+      q_axis(@moonmath.Vec3::unit_z(), 0.72F),
+      @moonmath.Vec3::one(),
+      @moonmath.Vec3::unit_x(),
+      -0.12F,
+      0.8F,
+    ),
+  )
+  ignore(
+    put(
+      scene,
+      "plinth-ring",
+      mesh_torus(3.6F, 0.032F, 64, 8),
+      "brass",
+      0.0F,
+      0.055F,
+      z - 1.1F,
+      scale=@moonmath.Vec3::one(),
     ),
   )
   // Orbiting satellites parented to a rotating root.
