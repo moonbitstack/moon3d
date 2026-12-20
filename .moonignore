@@ -8,3 +8,8 @@ target/
 # Examples are read in the repository and run in CI; they do not ship.
 src/examples/
 integration/
+e2e/
+midscene_run/
+_e2e_report/
+node_modules/
+docs/engine/

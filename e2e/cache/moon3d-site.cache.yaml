@@ -1,0 +1,44 @@
+midsceneVersion: 1.17.7
+cacheId: moon3d-site
+caches:
+  - type: plan
+    prompt: Click the Toon material button in the render console
+    yamlWorkflow: |
+      tasks:
+        - name: Click the Toon material button in the render console
+          flow:
+            - aiTap: ''
+              locate: the TOON material button in the render console
+            - aiTap: ''
+              locate: the TOON material button in the render console
+            - aiTap: ''
+              locate: the TOON material button in the render console
+            - aiTap: ''
+              locate: the TOON material button in the render console
+            - aiTap: ''
+              locate: the TOON material button in the render console
+  - type: locate
+    prompt: the TOON material button in the render console
+    cache:
+      xpaths:
+        - /html/body/main[1]/aside[1]/fieldset[normalize-space()="Material · hero form PBR Toon Custom Metallic 0.40 Roughness 0.22 Toon bands 3 Rim power 2.6"]
+  - type: locate
+    prompt: the TOON material button in the render console
+    cache:
+      xpaths:
+        - /html/body/main[1]/aside[1]/fieldset[normalize-space()="Material · hero form PBR Toon Custom Metallic 0.40 Roughness 0.22 Toon bands 3 Rim power 2.6"]
+  - type: locate
+    prompt: the TOON material button in the render console
+    cache:
+      xpaths:
+        - /html/body/main[1]/aside[1]/fieldset[normalize-space()="Material · hero form PBR Toon Custom Metallic 0.40 Roughness 0.22 Toon bands 3 Rim power 2.6"]
+  - type: locate
+    prompt: the TOON material button in the render console
+    cache:
+      xpaths:
+        - /html/body/main[1]/aside[1]/fieldset[1]/div[1]/button[normalize-space()="Toon"]
+  - type: locate
+    prompt: the TOON material button in the render console
+    cache:
+      xpaths:
+        - /html/body/main[1]/aside[1]/fieldset[1]/div[1]/button[normalize-space()="Toon"]
