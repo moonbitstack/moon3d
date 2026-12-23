@@ -1,6 +1,6 @@
 name = "moonbitstack/moon3d"
 
-version = "0.1.3"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -22,6 +22,9 @@ keywords = [
   "wgpu",
   "vulkan",
   "renderer",
+  "threejs",
+  "rend3",
+  "filament",
 ]
 
 description = "3D scene graph, camera, PBR/toon materials, cascaded lights, post-processing and GPU renderer for MoonBit."
@@ -29,11 +32,11 @@ description = "3D scene graph, camera, PBR/toon materials, cascaded lights, post
 source = "src"
 
 import {
-  "moonbitstack/moonimage@0.3.2",
-  "moonbitstack/moonmath@0.4.2",
-  "moonbitstack/moonnaga@0.1.3",
-  "moonbitstack/moonrgba@0.2.3",
-  "moonbitstack/moonsurf@0.1.5",
-  "moonbitstack/moonwgpu@0.1.7",
-  "moonbitstack/moongltf@0.1.3",
+  "moonbitstack/moonimage@0.4.0",
+  "moonbitstack/moonmath@0.5.0",
+  "moonbitstack/moonnaga@0.2.0",
+  "moonbitstack/moonrgba@0.3.0",
+  "moonbitstack/moonsurf@0.2.0",
+  "moonbitstack/moonwgpu@0.2.0",
+  "moonbitstack/moongltf@0.2.0",
 }

@@ -9,7 +9,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "scripts" / "shaders"
-OUTPUT = ROOT / "src" / "shaders_spv.mbt"
+OUTPUT = ROOT / "src" / "spv.mbt"
 
 MODULES = [
     ("mesh.vert", "vert", "mesh_vertex_spv"),
