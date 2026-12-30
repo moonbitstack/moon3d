@@ -24,4 +24,21 @@ test "HdrBuffer Dual-Kawase downsample/upsample and tonemap" {
 
   let ao = @post.gtao_horizon_factor(1.0F, [0.5F, 0.5F, 0.5F, 0.5F], 1.0F)
   assert_true(ao < 1.0F && ao >= 0.0F)
+
+  assert_true(@post.bloom_downsample_wgsl.contains("karis_weight"))
+  assert_true(@post.bloom_upsample_wgsl.contains("fn fs_main"))
+  assert_true(@post.gtao_wgsl.contains("depth_tex"))
+  assert_true(@post.fxaa_wgsl.contains("luma"))
+  assert_true(@post.tonemap_wgsl(@post.ToneMapOperator::AgX).contains("log2"))
+  assert_true(
+    @post.tonemap_wgsl(@post.ToneMapOperator::KhronosPbrNeutral).contains(
+      "0.76",
+    ),
+  )
+  assert_true(
+    @post.tonemap_wgsl(@post.ToneMapOperator::AcesFilmic).contains("2.51"),
+  )
+  assert_true(
+    @post.tonemap_wgsl(@post.ToneMapOperator::Reinhard).contains("map_hdr"),
+  )
 }

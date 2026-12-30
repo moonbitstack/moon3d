@@ -1,6 +1,6 @@
 name = "moonbitstack/moon3d"
 
-version = "0.3.1"
+version = "0.3.2"
 
 readme = "README.md"
 
@@ -33,6 +33,7 @@ source = "src"
 
 import {
   "moonbitstack/moonimage@0.5.0",
+  "moonbitstack/moonknob@0.5.0",
   "moonbitstack/moonmath@0.6.0",
   "moonbitstack/moonnaga@0.3.0",
   "moonbitstack/moonrgba@0.4.0",

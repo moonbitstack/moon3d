@@ -47,4 +47,8 @@ test "froxel grid slice depths increase exponentially" {
   assert_true((d32 - 100.0F).abs() < 1.0e-3F)
   assert_true(d0 < d16 && d16 < d32)
   assert_eq(grid.cell_index(79, 44, 31), 80 * 45 * 32 - 1)
+
+  assert_true(@env.sky_transmittance_wgsl.contains("fn cs_transmittance"))
+  assert_true(@env.sky_atmos_wgsl.contains("fn fs_sky"))
+  assert_true(@env.froxel_fog_wgsl.contains("fn cs_froxel"))
 }

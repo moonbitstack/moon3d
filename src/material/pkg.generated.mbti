@@ -24,9 +24,15 @@ pub fn kajiya_kay_specular(@moonmath.Vec3, @moonmath.Vec3, Float) -> Float
 
 pub fn matcap_uv(@moonmath.Vec3) -> @moonmath.Vec2
 
+pub let pbr_filament_wgsl : String
+
 pub fn sdf_face_shadow(@moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, Float, softness? : Float) -> Float
 
 pub fn smooth_outline_normals(Array[@moonmath.Vec3], Array[@moonmath.Vec3], eps? : Float) -> Array[@moonmath.Vec3]
+
+pub let toon_npr_wgsl : String
+
+pub let toon_outline_wgsl : String
 
 pub fn v_smith_ggx_correlated(Float, Float, Float) -> Float
 
@@ -66,6 +72,7 @@ pub(all) struct IblEnv {
 }
 pub fn IblEnv::eval_irradiance(Self, @moonmath.Vec3) -> @moonmath.Vec3
 pub fn IblEnv::hemisphere(@moonmath.Vec3, @moonmath.Vec3, intensity? : Float) -> Self
+pub fn IblEnv::pack_sh_uniforms(Self) -> Array[Float]
 pub fn IblEnv::uniform(@moonmath.Vec3, intensity? : Float) -> Self
 
 pub struct MaterialRegistry {
@@ -92,6 +99,7 @@ pub(all) struct RampLut {
   samples : Array[@moonmath.Vec3]
 }
 pub fn RampLut::new(Array[@moonmath.Vec3]) -> Self
+pub fn RampLut::pack_rgba8(Self, width? : Int32) -> Bytes
 pub fn RampLut::sample(Self, Float) -> @moonmath.Vec3
 
 #derive(@debug.Debug)

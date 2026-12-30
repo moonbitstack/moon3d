@@ -1,5 +1,6 @@
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
   "moonbitstack/moon3d/camera",
   "moonbitstack/moon3d/light",
   "moonbitstack/moon3d/material",

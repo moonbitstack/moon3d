@@ -13,6 +13,10 @@ import {
 // Values
 pub fn batch_visible_nodes(Scene, Array[Int32]) -> Array[DrawBatch]
 
+pub fn build_indirect_commands(Array[DrawBatch]) -> Array[IndirectDrawCmd]
+
+pub let hiz_cull_wgsl : String
+
 pub fn mesh_from_gltf(@moonbitstack/moongltf/spec.Gltf, Int32) -> Mesh raise
 
 // Errors
@@ -45,7 +49,18 @@ pub(all) enum IndexBuffer {
   U16(Array[UInt16])
   U32(Array[UInt32])
 }
+pub fn IndexBuffer::at_int(Self, Int32) -> Int32
+pub fn IndexBuffer::is_u32(Self) -> Bool
 pub fn IndexBuffer::len(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct IndirectDrawCmd {
+  index_count : UInt32
+  instance_count : UInt32
+  first_index : UInt32
+  base_vertex : Int32
+  first_instance : UInt32
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct LargeMesh {
@@ -53,6 +68,8 @@ pub(all) struct LargeMesh {
   indices : IndexBuffer
   bounds : @moonmath.Aabb3
 }
+pub fn LargeMesh::compute_tangents(Self) -> Array[@moonmath.Vec4]
+pub fn LargeMesh::from_mesh(Mesh, use_u32? : Bool) -> Self
 pub fn LargeMesh::new(Array[VertexEx], IndexBuffer) -> Self
 pub fn LargeMesh::triangle_count(Self) -> Int32
 
@@ -60,6 +77,7 @@ pub fn LargeMesh::triangle_count(Self) -> Int32
 pub(all) struct LodGroup {
   distances : Array[Float]
 }
+pub fn LodGroup::dither_factor(Self, Float, fade_width? : Float) -> Float
 pub fn LodGroup::new(Array[Float]) -> Self
 pub fn LodGroup::select(Self, Float) -> Int32
 

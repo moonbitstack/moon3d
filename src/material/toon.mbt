@@ -103,3 +103,30 @@ pub fn smooth_outline_normals(
   }
   out
 }
+
+///|
+/// Packs this `RampLut` into a 1D RGBA8 texture buffer of `width` texels.
+pub fn RampLut::pack_rgba8(self : RampLut, width~ : Int32 = 64) -> Bytes {
+  let w = if width < 2 { 2 } else { width }
+  let buf = FixedArray::make(w * 4, b'\x00')
+  let to_byte = fn(v : Float) -> Byte {
+    let iv = (clamp01(v) * 255.0F + 0.5F).to_int()
+    if iv < 0 {
+      b'\x00'
+    } else if iv > 255 {
+      b'\xFF'
+    } else {
+      iv.to_byte()
+    }
+  }
+  for x in 0..<w {
+    let t = Float::from_int(x) / Float::from_int(w - 1)
+    let c = self.sample(t)
+    let base = x * 4
+    buf[base] = to_byte(c.x)
+    buf[base + 1] = to_byte(c.y)
+    buf[base + 2] = to_byte(c.z)
+    buf[base + 3] = b'\xFF'
+  }
+  Bytes::from_array(buf)
+}

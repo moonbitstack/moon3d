@@ -130,3 +130,62 @@ pub fn LodGroup::select(self : LodGroup, distance : Float) -> Int32 {
   }
   self.distances.length()
 }
+
+///|
+/// Computes a smooth cross-fade dither factor in `[0, 1]` near LOD switch thresholds.
+pub fn LodGroup::dither_factor(
+  self : LodGroup,
+  distance : Float,
+  fade_width~ : Float = 1.0F,
+) -> Float {
+  let fw = if fade_width > 1.0e-4F { fade_width } else { 1.0e-4F }
+  for d in self.distances {
+    let delta = (distance - d).abs()
+    if delta < fw {
+      return delta / fw
+    }
+  }
+  1.0F
+}
+
+///|
+/// WGSL compute shader for two-phase GPU Hi-Z depth pyramid downsampling and occlusion culling.
+pub let hiz_cull_wgsl : String =
+  #|struct CullParams {
+  #|  instance_count: u32,
+  #|  pyramid_width: u32,
+  #|  pyramid_height: u32,
+  #|  max_mip: u32,
+  #|}
+  #|
+  #|struct AabbItem {
+  #|  uv_min_max: vec4<f32>,
+  #|  min_depth: f32,
+  #|  _pad0: f32,
+  #|  _pad1: f32,
+  #|  _pad2: f32,
+  #|}
+  #|
+  #|@group(0) @binding(0) var<uniform> params: CullParams;
+  #|@group(0) @binding(1) var hiz_tex: texture_2d<f32>;
+  #|@group(0) @binding(2) var<storage, read> bounds: array<AabbItem>;
+  #|@group(0) @binding(3) var<storage, read_write> visible: array<u32>;
+  #|
+  #|@compute @workgroup_size(64)
+  #|fn cs_cull(@builtin(global_invocation_id) gid: vec3<u32>) {
+  #|  let idx = gid.x;
+  #|  if (idx >= params.instance_count) { return; }
+  #|  let b = bounds[idx];
+  #|  let span_x = max(b.uv_min_max.z - b.uv_min_max.x, 0.0) * f32(params.pyramid_width);
+  #|  let span_y = max(b.uv_min_max.w - b.uv_min_max.y, 0.0) * f32(params.pyramid_height);
+  #|  let mip = min(u32(ceil(log2(max(max(span_x, span_y), 1.0)))), params.max_mip);
+  #|  let dim = max(vec2<u32>(params.pyramid_width >> mip, params.pyramid_height >> mip), vec2<u32>(1u));
+  #|  let p0 = vec2<i32>(clamp(b.uv_min_max.xy, vec2<f32>(0.0), vec2<f32>(1.0)) * vec2<f32>(dim - vec2<u32>(1u)));
+  #|  let p1 = vec2<i32>(clamp(b.uv_min_max.zw, vec2<f32>(0.0), vec2<f32>(1.0)) * vec2<f32>(dim - vec2<u32>(1u)));
+  #|  let d0 = textureLoad(hiz_tex, p0, i32(mip)).r;
+  #|  let d1 = textureLoad(hiz_tex, vec2<i32>(p1.x, p0.y), i32(mip)).r;
+  #|  let d2 = textureLoad(hiz_tex, vec2<i32>(p0.x, p1.y), i32(mip)).r;
+  #|  let d3 = textureLoad(hiz_tex, p1, i32(mip)).r;
+  #|  let max_d = max(max(d0, d1), max(d2, d3));
+  #|  visible[idx] = select(0u, 1u, b.min_depth <= max_d);
+  #|}

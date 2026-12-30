@@ -8,17 +8,35 @@ import {
 }
 
 // Values
+pub let decal_project_wgsl : String
+
 pub fn drag_rotate(GizmoAxis, @moonmath.Vec3, @moonmath.Vec3) -> @moonmath.Quat
 
 pub fn drag_scale(GizmoAxis, Float, Float) -> @moonmath.Vec3
 
 pub fn gizmo_axis_vec(GizmoAxis) -> @moonmath.Vec3
 
+pub let gizmo_overlay_wgsl : String
+
+pub let wboit_accum_wgsl : String
+
+pub let wboit_composite_wgsl : String
+
 pub fn wboit_weight(Float, Float) -> Float
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
+pub(all) struct Decal {
+  inv_transform : @moonmath.Mat4
+  color : @moonrgba.Color
+  opacity : Float
+  edge_softness : Float
+}
+pub fn Decal::new(@moonmath.Mat4, color? : @moonrgba.Color, opacity? : Float, edge_softness? : Float) -> Self
+pub fn Decal::project_uv(Self, @moonmath.Vec3) -> (@moonmath.Vec2, Float)?
+
 #derive(Eq, @debug.Debug)
 pub(all) enum GizmoAxis {
   None

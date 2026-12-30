@@ -164,3 +164,11 @@ pub fn oblique_clip_projection(
   m[14] = c.w
   @moonmath.Mat4::from_array(m)
 }
+
+///|
+/// Computes infinite-far Reversed-Z NDC depth `near / view_z` in `(0, 1]`.
+pub fn reversed_z_depth(view_z : Float, near : Float) -> Float {
+  let n = if near > 1.0e-4F { near } else { 1.0e-4F }
+  let z = if view_z > n { view_z } else { n }
+  n / z
+}

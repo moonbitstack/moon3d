@@ -114,3 +114,74 @@ pub fn RenderConfig::merge(
     },
   }
 }
+
+///|
+/// Combines two `RenderConfig` values using `@moonknob.Merge` precedence rules.
+pub impl @moonknob.Mergeable for RenderConfig with fn merge_into(
+  self,
+  extra,
+  m,
+  prefix,
+) {
+  {
+    msaa_samples: m.pick(
+      @moonknob.Merge::scoped_name(prefix, "msaa_samples"),
+      self.msaa_samples,
+      Some(extra.msaa_samples),
+    ),
+    shadow_size: m.pick(
+      @moonknob.Merge::scoped_name(prefix, "shadow_size"),
+      self.shadow_size,
+      Some(extra.shadow_size),
+    ),
+    reversed_z: m.pick(
+      @moonknob.Merge::scoped_name(prefix, "reversed_z"),
+      self.reversed_z,
+      Some(extra.reversed_z),
+    ),
+    ao_enabled: m.pick(
+      @moonknob.Merge::scoped_name(prefix, "ao_enabled"),
+      self.ao_enabled,
+      Some(extra.ao_enabled),
+    ),
+    taa_enabled: m.pick(
+      @moonknob.Merge::scoped_name(prefix, "taa_enabled"),
+      self.taa_enabled,
+      Some(extra.taa_enabled),
+    ),
+    max_cluster_lights: m.pick(
+      @moonknob.Merge::scoped_name(prefix, "max_cluster_lights"),
+      self.max_cluster_lights,
+      Some(extra.max_cluster_lights),
+    ),
+    tonemap: m.pick(
+      @moonknob.Merge::scoped_name(prefix, "tonemap"),
+      self.tonemap,
+      Some(extra.tonemap),
+    ),
+  }
+}
+
+///|
+/// Resolves a `RenderConfig` from `base` and `overrides` via `@moonknob.Merge`.
+pub fn RenderConfig::resolve(
+  base : RenderConfig,
+  overrides : RenderConfig,
+  wins~ : @moonknob.Wins = @moonknob.Wins::Extra,
+) -> RenderConfig {
+  let m = @moonknob.Merge::new(wins)
+  m.combine(base, overrides, prefix="render")
+}
+
+///|
+/// Builds a `RenderConfig` from a quality preset with optional explicit overrides resolved via `@moonknob.Merge`.
+pub fn RenderConfig::from_preset(
+  tier : RenderPreset,
+  overrides? : RenderConfig,
+) -> RenderConfig {
+  let base = RenderConfig::preset(tier)
+  match overrides {
+    Some(o) => RenderConfig::resolve(base, o)
+    None => base
+  }
+}

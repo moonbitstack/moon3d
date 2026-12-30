@@ -62,3 +62,21 @@ test "drag_scale scales only selected axis" {
   assert_true((s.y - 2.5F).abs() < 1.0e-5F)
   assert_true((s.z - 1.0F).abs() < 1.0e-5F)
 }
+
+///|
+test "Decal projects inside OBB and rejects outside points" {
+  let d = @gizmo.Decal::new(@moonmath.Mat4::identity(), opacity=0.8F)
+  match d.project_uv(@moonmath.Vec3::new(0.0F, 0.0F, 0.0F)) {
+    Some((uv, w)) => {
+      assert_true((uv.x - 0.5F).abs() < 1.0e-5F)
+      assert_true((uv.y - 0.5F).abs() < 1.0e-5F)
+      assert_true((w - 0.8F).abs() < 1.0e-5F)
+    }
+    None => assert_true(false)
+  }
+  assert_eq(d.project_uv(@moonmath.Vec3::new(1.0F, 0.0F, 0.0F)), None)
+  assert_true(@gizmo.wboit_accum_wgsl.contains("fn fs_accum"))
+  assert_true(@gizmo.wboit_composite_wgsl.contains("fn fs_composite"))
+  assert_true(@gizmo.decal_project_wgsl.contains("fn fs_decal"))
+  assert_true(@gizmo.gizmo_overlay_wgsl.contains("fn vs_main"))
+}

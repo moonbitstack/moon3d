@@ -56,4 +56,16 @@ test "RampLut, MatCap UV, Kajiya-Kay and smooth outline normals" {
     [@moonmath.Vec3::unit_x(), @moonmath.Vec3::unit_y()],
   )
   assert_true((sn[0].x - sn[0].y).abs() < 1.0e-4F)
+
+  let packed = lut.pack_rgba8(width=16)
+  assert_eq(packed.length(), 16 * 4)
+  assert_eq(packed[0], b'\x00')
+  assert_eq(packed[15 * 4], b'\xFF')
+
+  let ibl = @material.IblEnv::uniform(@moonmath.Vec3::splat(1.0F))
+  assert_eq(ibl.pack_sh_uniforms().length(), 36)
+  assert_true(@material.pbr_filament_wgsl.contains("v_smith_ggx"))
+  assert_true(@material.pbr_filament_wgsl.contains("eval_sh_irradiance"))
+  assert_true(@material.toon_npr_wgsl.contains("sdf_tex"))
+  assert_true(@material.toon_outline_wgsl.contains("smooth_normal"))
 }

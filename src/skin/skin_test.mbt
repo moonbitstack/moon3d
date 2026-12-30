@@ -34,4 +34,10 @@ test "DQS preserves cylinder radius under 180-degree twist vs LBS collapse" {
   let tp = dq.transform_point(@moonmath.Vec3::new(1.0F, 0.0F, 0.0F))
   assert_true((tp.y - 2.0F).abs() < 1.0e-4F)
   assert_true((tp.z + 1.0F).abs() < 1.0e-4F)
+
+  let packed = @skin.pack_dqs_palette(dq_palette)
+  assert_eq(packed.length(), dq_palette.length() * 8)
+  assert_true(@skin.lbs_skin_wgsl.contains("fn cs_lbs"))
+  assert_true(@skin.dqs_skin_wgsl.contains("fn cs_dqs"))
+  assert_true(@skin.morph_wgsl.contains("fn cs_morph"))
 }

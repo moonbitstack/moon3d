@@ -21,3 +21,12 @@ test "oblique_clip_projection returns finite matrix" {
   let arr = p.to_array()
   assert_true(arr[0].abs() > 0.0F)
 }
+
+///|
+test "reversed_z_depth is strictly decreasing from near to infinity" {
+  let d_near = @camera.reversed_z_depth(0.1F, 0.1F)
+  let d_mid = @camera.reversed_z_depth(10.0F, 0.1F)
+  let d_far = @camera.reversed_z_depth(50000.0F, 0.1F)
+  assert_true((d_near - 1.0F).abs() < 1.0e-5F)
+  assert_true(d_near > d_mid && d_mid > d_far && d_far > 0.0F)
+}

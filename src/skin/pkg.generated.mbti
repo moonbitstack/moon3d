@@ -15,7 +15,15 @@ pub fn dqs_skin_normal(@moonmath.Vec3, Array[DualQuat], FixedArray[Int32], Fixed
 
 pub fn dqs_skin_point(@moonmath.Vec3, Array[DualQuat], FixedArray[Int32], FixedArray[Float]) -> @moonmath.Vec3
 
+pub let dqs_skin_wgsl : String
+
 pub fn lbs_skin_point(@moonmath.Vec3, Array[@moonmath.Mat4], FixedArray[Int32], FixedArray[Float]) -> @moonmath.Vec3
+
+pub let lbs_skin_wgsl : String
+
+pub let morph_wgsl : String
+
+pub fn pack_dqs_palette(Array[DualQuat]) -> Array[Float]
 
 // Errors
 

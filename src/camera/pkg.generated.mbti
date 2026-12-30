@@ -9,6 +9,8 @@ import {
 // Values
 pub fn oblique_clip_projection(@moonmath.Mat4, @moonmath.Vec4) -> @moonmath.Mat4
 
+pub fn reversed_z_depth(Float, Float) -> Float
+
 // Errors
 
 // Types and methods

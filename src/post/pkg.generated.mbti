@@ -6,13 +6,23 @@ import {
 }
 
 // Values
+pub let bloom_downsample_wgsl : String
+
+pub let bloom_upsample_wgsl : String
+
 pub fn dual_kawase_downsample(HdrBuffer) -> HdrBuffer
 
 pub fn dual_kawase_upsample(HdrBuffer, Int32, Int32) -> HdrBuffer
 
+pub let fxaa_wgsl : String
+
 pub fn gtao_horizon_factor(Float, Array[Float], Float) -> Float
 
+pub let gtao_wgsl : String
+
 pub fn tonemap_channel(Float, ToneMapOperator) -> Float
+
+pub fn tonemap_wgsl(ToneMapOperator) -> String
 
 // Errors
 

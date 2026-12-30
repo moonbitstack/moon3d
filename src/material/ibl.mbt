@@ -101,3 +101,17 @@ pub fn env_brdf_approx(ndv : Float, roughness : Float) -> (Float, Float) {
   let b = clamp01(ab_y + 0.04F)
   (s, b)
 }
+
+///|
+/// Packs L2 spherical harmonics coefficients into 9 `vec4<f32>` uniform slots (36 floats).
+pub fn IblEnv::pack_sh_uniforms(self : IblEnv) -> Array[Float] {
+  let out : Array[Float] = Array(capacity=36)
+  for i in 0..<9 {
+    let c = self.coeffs[i].scale(self.intensity)
+    out.push(c.x)
+    out.push(c.y)
+    out.push(c.z)
+    out.push(0.0F)
+  }
+  out
+}

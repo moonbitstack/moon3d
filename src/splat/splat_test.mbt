@@ -58,4 +58,8 @@ test "covariance_3d of identity rotation is diagonal s^2" {
   assert_true(cxy.abs() < 1.0e-5F)
   assert_true(cxz.abs() < 1.0e-5F)
   assert_true(cyz.abs() < 1.0e-5F)
+
+  assert_true(@splat.splat_project_wgsl.contains("fn cs_project"))
+  assert_true(@splat.splat_radix_wgsl.contains("fn cs_histogram"))
+  assert_true(@splat.splat_raster_wgsl.contains("fn cs_raster"))
 }

@@ -9,6 +9,7 @@ import {
   "moonbitstack/moon3d/post",
   "moonbitstack/moon3d/scene",
   "moonbitstack/moonimage/raster",
+  "moonbitstack/moonknob",
   "moonbitstack/moonmath",
   "moonbitstack/moonrgba",
   "moonbitstack/moonwgpu",
@@ -54,8 +55,11 @@ pub(all) struct RenderConfig {
   max_cluster_lights : Int32
   tonemap : @post.ToneMapOperator
 }
+pub fn RenderConfig::from_preset(RenderPreset, overrides? : Self) -> Self
 pub fn RenderConfig::merge(Self, msaa_samples? : Int32, shadow_size? : Int32, reversed_z? : Bool, ao_enabled? : Bool, taa_enabled? : Bool, max_cluster_lights? : Int32, tonemap? : @post.ToneMapOperator) -> Self
 pub fn RenderConfig::preset(RenderPreset) -> Self
+pub fn RenderConfig::resolve(Self, Self, wins? : @moonknob.Wins) -> Self
+pub impl @moonknob.Mergeable for RenderConfig
 
 #derive(Eq, @debug.Debug)
 pub(all) enum RenderPreset {

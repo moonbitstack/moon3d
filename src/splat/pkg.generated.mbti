@@ -16,6 +16,12 @@ pub fn project_and_sort(SplatCloud, @moonmath.Mat4, Float, Float, Float, Float, 
 
 pub fn radix_sort_keys(Array[UInt32]) -> Array[Int32]
 
+pub let splat_project_wgsl : String
+
+pub let splat_radix_wgsl : String
+
+pub let splat_raster_wgsl : String
+
 // Errors
 
 // Types and methods

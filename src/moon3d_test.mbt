@@ -82,3 +82,21 @@ test "Renderer3D renders PBR and Toon scene on memory HAL and validates WGSL" {
   )
   assert_eq(toon_mod.get_compilation_info().messages.length(), 0)
 }
+
+///|
+test "RenderConfig resolves preset overrides via moonknob Merge" {
+  let overrides = @moon3d.RenderConfig::merge(
+    @moon3d.RenderConfig::preset(@moon3d.RenderPreset::Medium),
+    shadow_size=4096,
+    ao_enabled=true,
+    tonemap=@post.ToneMapOperator::AgX,
+  )
+  let resolved = @moon3d.RenderConfig::from_preset(
+    @moon3d.RenderPreset::Low,
+    overrides~,
+  )
+  assert_eq(resolved.shadow_size, 4096)
+  assert_true(resolved.ao_enabled)
+  assert_eq(resolved.tonemap, @post.ToneMapOperator::AgX)
+  assert_true(resolved.reversed_z)
+}

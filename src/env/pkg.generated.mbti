@@ -8,6 +8,11 @@ import {
 }
 
 // Values
+pub let froxel_fog_wgsl : String
+
+pub let sky_atmos_wgsl : String
+
+pub let sky_transmittance_wgsl : String
 
 // Errors
 
