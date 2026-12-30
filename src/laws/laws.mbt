@@ -152,6 +152,46 @@ pub fn lod_level_bound(
 }
 
 ///|
+fn cluster_slice_bound(
+  cy : Int32,
+  cz : Int32,
+  ny : Int32,
+  nz : Int32,
+) -> Int32 where {
+  proof_require: ny >= 1 &&
+  ny <= 32 &&
+  nz >= 1 &&
+  nz <= 32 &&
+  cy >= 0 &&
+  cy < ny &&
+  cz >= 0 &&
+  cz < nz,
+  proof_ensure: result => result >= 0 && result < ny * nz,
+} {
+  cz * ny + cy
+}
+
+///|
+fn cluster_linear_bound(
+  cx : Int32,
+  slice : Int32,
+  nx : Int32,
+  slice_count : Int32,
+) -> Int32 where {
+  proof_require: nx >= 1 &&
+  nx <= 32 &&
+  slice_count >= 1 &&
+  slice_count <= 1024 &&
+  cx >= 0 &&
+  cx < nx &&
+  slice >= 0 &&
+  slice < slice_count,
+  proof_ensure: result => result >= 0 && result < slice_count * nx,
+} {
+  slice * nx + cx
+}
+
+///|
 /// Proves a flattened 3D cluster index stays strictly inside `[0, nx * ny * nz)`.
 pub fn cluster_index_bound(
   cx : Int32,
@@ -175,7 +215,9 @@ pub fn cluster_index_bound(
   cz < nz,
   proof_ensure: result => result >= 0 && result < nx * ny * nz,
 } {
-  (cz * ny + cy) * nx + cx
+  let slice = cluster_slice_bound(cy, cz, ny, nz)
+  let slice_count = ny * nz
+  cluster_linear_bound(cx, slice, nx, slice_count)
 }
 
 ///|
