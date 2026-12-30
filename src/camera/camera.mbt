@@ -6,6 +6,7 @@
 #derive(Eq, @debug.Debug)
 pub(all) enum Projection {
   Perspective(fov_y~ : Float, near~ : Float, far~ : Float)
+  PerspectiveReversedZ(fov_y~ : Float, near~ : Float)
   Orthographic(half_height~ : Float, near~ : Float, far~ : Float)
 }
 
@@ -79,10 +80,33 @@ pub fn Camera::view_matrix(self : Camera) -> @moonmath.Mat4 {
 
 ///|
 /// Projection matrix mapping camera space to the 0..1 depth range.
+/// `PerspectiveReversedZ` maps near to 1 and infinity to 0.
 pub fn Camera::projection_matrix(self : Camera) -> @moonmath.Mat4 {
   match self.projection {
     Perspective(fov_y~, near~, far~) =>
       @moonmath.Mat4::perspective(fov_y, self.aspect, near, far)
+    PerspectiveReversedZ(fov_y~, near~) => {
+      let safe_near = if near > 0.0001F { near } else { 0.0001F }
+      let f = 1.0F / Float::from_double(@math.tan(fov_y.to_double() * 0.5))
+      @moonmath.Mat4::from_array([
+        f / self.aspect,
+        0.0F,
+        0.0F,
+        0.0F,
+        0.0F,
+        f,
+        0.0F,
+        0.0F,
+        0.0F,
+        0.0F,
+        0.0F,
+        -1.0F,
+        0.0F,
+        0.0F,
+        safe_near,
+        0.0F,
+      ])
+    }
     Orthographic(half_height~, near~, far~) => {
       let half_w = half_height * self.aspect
       @moonmath.Mat4::orthographic(
@@ -94,6 +118,15 @@ pub fn Camera::projection_matrix(self : Camera) -> @moonmath.Mat4 {
         far,
       )
     }
+  }
+}
+
+///|
+/// Returns true when the camera uses an infinite-far reversed-Z projection.
+pub fn Camera::is_reversed_z(self : Camera) -> Bool {
+  match self.projection {
+    PerspectiveReversedZ(..) => true
+    _ => false
   }
 }
 

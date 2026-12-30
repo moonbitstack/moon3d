@@ -6,6 +6,7 @@ import {
 }
 
 // Values
+pub fn tonemap_channel(Float, ToneMapOperator) -> Float
 
 // Errors
 
@@ -37,6 +38,8 @@ pub fn PostStack::run(Self, Int32, Int32, Bytes) -> Bytes
 pub(all) enum ToneMapOperator {
   Reinhard
   AcesFilmic
+  AgX
+  KhronosPbrNeutral
 }
 
 #derive(Eq, @debug.Debug)

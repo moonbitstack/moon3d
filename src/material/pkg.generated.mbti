@@ -8,6 +8,8 @@ import {
 }
 
 // Values
+pub fn env_brdf_approx(Float, Float) -> (Float, Float)
+
 pub fn evaluate_pbr(PbrMaterial, @moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -> @moonrgba.Color
 
 pub fn evaluate_toon(ToonMaterial, @moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -> @moonrgba.Color
@@ -23,6 +25,15 @@ pub struct CustomMaterial {
 }
 pub fn CustomMaterial::new(String, @moonrgba.Color, FixedArray[Float], (@moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -> @moonrgba.Color) -> Self
 pub impl Material for CustomMaterial
+
+#derive(Eq, @debug.Debug)
+pub(all) struct IblEnv {
+  coeffs : FixedArray[@moonmath.Vec3]
+  intensity : Float
+}
+pub fn IblEnv::eval_irradiance(Self, @moonmath.Vec3) -> @moonmath.Vec3
+pub fn IblEnv::hemisphere(@moonmath.Vec3, @moonmath.Vec3, intensity? : Float) -> Self
+pub fn IblEnv::uniform(@moonmath.Vec3, intensity? : Float) -> Self
 
 pub struct MaterialRegistry {
   entries : Map[String, &Material]

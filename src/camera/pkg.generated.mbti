@@ -21,6 +21,7 @@ pub(all) struct Camera {
 }
 pub fn Camera::forward(Self) -> @moonmath.Vec3
 pub fn Camera::frustum(Self) -> @moonmath.Frustum?
+pub fn Camera::is_reversed_z(Self) -> Bool
 pub fn Camera::new(position? : @moonmath.Vec3, target? : @moonmath.Vec3, up? : @moonmath.Vec3, aspect? : Float, projection? : Projection) -> Self
 pub fn Camera::projection_matrix(Self) -> @moonmath.Mat4
 pub fn Camera::right(Self) -> @moonmath.Vec3
@@ -60,6 +61,7 @@ pub fn OrbitController::zoom(Self, Float) -> Unit
 #derive(Eq, @debug.Debug)
 pub(all) enum Projection {
   Perspective(fov_y~ : Float, near~ : Float, far~ : Float)
+  PerspectiveReversedZ(fov_y~ : Float, near~ : Float)
   Orthographic(half_height~ : Float, near~ : Float, far~ : Float)
 }
 

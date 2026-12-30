@@ -2,13 +2,29 @@
 package "moonbitstack/moon3d/laws"
 
 // Values
+pub fn alias_slot_bound(Int32, Int32) -> Int32
+
+pub fn cascade_coverage_span(Int32, Int32, Int32) -> Int32
+
 pub fn clamp_toon_bands(Int32) -> Int32
+
+pub fn cluster_index_bound(Int32, Int32, Int32, Int32, Int32, Int32) -> Int32
 
 pub fn cull_count_bound(Int32, Int32) -> Int32
 
+pub fn dead_pass_cull_bound(Int32, Int32) -> Int32
+
+pub fn lod_level_bound(Int32, Int32) -> Int32
+
 pub fn next_cascade_far(Int32, Int32) -> Int32
 
+pub fn reversed_z_order(Int32, Int32) -> Bool
+
+pub fn safe_exposure_milli(Int32) -> Int32
+
 pub fn safe_viewport_dim(Int32) -> Int32
+
+pub fn splat_tile_bound(Int32, Int32, Int32, Int32) -> Int32
 
 // Errors
 

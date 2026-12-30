@@ -82,9 +82,11 @@ test "Scene::from_gltf preserves node hierarchy TRS and detects cycles" {
     #|    {"name": "b", "children": [0]}
     #|  ]
     #|}
-  let cyclic = @moongltf.load_json(cycle_json)
   let mut cycle_caught = false
-  ignore(@scene.Scene::from_gltf(cyclic)) catch {
+  try {
+    let cyclic = @moongltf.load_json(cycle_json)
+    ignore(@scene.Scene::from_gltf(cyclic))
+  } catch {
     _ => cycle_caught = true
   }
   assert_true(cycle_caught)

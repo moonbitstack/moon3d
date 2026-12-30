@@ -10,6 +10,8 @@ import {
 // Values
 pub fn compute_csm_splits(Float, Float, count? : Int32, lambda? : Float, light_dir? : @moonmath.Vec3, focus_center? : @moonmath.Vec3) -> Array[CascadeSplit]
 
+pub fn pcss_penumbra(Float, Float, Float) -> Float
+
 // Errors
 
 // Types and methods
@@ -26,6 +28,19 @@ pub(all) struct CascadeSplit {
   far_z : Float
   light_view_proj : @moonmath.Mat4
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ClusterGrid {
+  nx : Int32
+  ny : Int32
+  nz : Int32
+  buckets : Array[Array[Int32]]
+}
+pub fn ClusterGrid::clear(Self) -> Unit
+pub fn ClusterGrid::count(Self) -> Int32
+pub fn ClusterGrid::index_of(Self, Int32, Int32, Int32) -> Int32
+pub fn ClusterGrid::insert_range(Self, Int32, Int32, Int32, Int32, Int32, Int32, Int32) -> Unit
+pub fn ClusterGrid::new(nx? : Int32, ny? : Int32, nz? : Int32) -> Self
 
 #derive(@debug.Debug)
 pub(all) struct DirectionalLight {
@@ -54,6 +69,16 @@ pub(all) struct PointLight {
 }
 pub fn PointLight::attenuation(Self, @moonmath.Vec3) -> Float
 pub fn PointLight::new(@moonmath.Vec3, color? : @moonrgba.Color, intensity? : Float, range? : Float) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ShadowConfig {
+  resolution : Int32
+  cascades : Int32
+  bias : Float
+  normal_bias : Float
+  light_size : Float
+}
+pub fn ShadowConfig::new(resolution? : Int32, cascades? : Int32, bias? : Float, normal_bias? : Float, light_size? : Float) -> Self
 
 #derive(@debug.Debug)
 pub(all) struct SpotLight {

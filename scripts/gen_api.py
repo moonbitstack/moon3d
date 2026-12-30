@@ -15,9 +15,11 @@ PACKAGES = [
     ("camera", "src/camera", "moonbitstack/moon3d/camera", "Perspective and orthographic cameras, orbit and first-person controllers, frustum extraction and screen-space rays."),
     ("scene", "src/scene", "moonbitstack/moon3d/scene", "The scene graph: parented nodes, TRS transforms, mesh primitives, BVH culling and ray picking, and the glTF scene loader."),
     ("material", "src/material", "moonbitstack/moon3d/material", "The open Material trait, metallic-roughness PBR, cel-shaded Toon, custom closures and the name registry."),
-    ("light", "src/light", "moonbitstack/moon3d/light", "Ambient, directional, point and spot lights, rigs and the cascaded shadow split solver."),
-    ("post", "src/post", "moonbitstack/moon3d/post", "Ordered post-processing passes over RGBA8 buffers: bloom, tone mapping and FXAA."),
-    ("laws", "src/laws", "moonbitstack/moon3d/laws", "Pure invariants proved with `moon prove`: band clamping, cascade monotonicity and culling bounds."),
+    ("light", "src/light", "moonbitstack/moon3d/light", "Ambient, directional, point and spot lights, rigs, clustered grids, PCSS helpers and the cascaded shadow split solver."),
+    ("post", "src/post", "moonbitstack/moon3d/post", "Ordered post-processing passes over RGBA8 buffers: bloom, tone mapping (Reinhard, ACES, AgX, Khronos PBR Neutral) and FXAA."),
+    ("graph", "src/graph", "moonbitstack/moon3d/graph", "Declarative FrameGraph DAG compiler with dead-pass culling, topological sorting and transient resource aliasing."),
+    ("skin", "src/skin", "moonbitstack/moon3d/skin", "Linear blend skinning (LBS) and volume-preserving dual quaternion skinning (DQS)."),
+    ("laws", "src/laws", "moonbitstack/moon3d/laws", "Pure invariants proved with `moon prove`: band clamping, cascade monotonicity, aliasing, reversed-Z and culling bounds."),
 ]
 
 DECL = re.compile(r"^pub(?:\((?:all|open)\))?\s+(fn|let|struct|enum|suberror|trait|typealias|type)\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)")

@@ -134,7 +134,7 @@ for name in PAGES:
 
 # Generated API page lists every name from every interface file.
 mbti_names = {}
-for folder in ("src", "src/camera", "src/scene", "src/material", "src/light", "src/post", "src/laws"):
+for folder in ("src", "src/camera", "src/scene", "src/material", "src/light", "src/post", "src/graph", "src/skin", "src/laws"):
     mbti = ROOT / folder / "pkg.generated.mbti"
     if not mbti.exists():
         fail(f"missing interface file {folder}/pkg.generated.mbti")

@@ -349,3 +349,68 @@ test "laws stay inside their proved bounds and keep valid clamps" {
   assert_eq(@laws.safe_viewport_dim(640), 640)
   assert_eq(@laws.safe_viewport_dim(99999), 16384)
 }
+
+///|
+test "reversed-Z, Hi-Z, LOD, tangents, tri-pick, IBL, cluster and AgX/Neutral" {
+  let rcam = @camera.Camera::new(
+    position=@moonmath.Vec3::new(0.0F, 0.0F, 5.0F),
+    target=@moonmath.Vec3::zero(),
+    projection=@camera.Projection::PerspectiveReversedZ(
+      fov_y=0.7853982F,
+      near=0.1F,
+    ),
+  )
+  assert_true(rcam.is_reversed_z())
+  let p_near = rcam
+    .projection_matrix()
+    .mul_vec4(@moonmath.Vec4::new(0.0F, 0.0F, -0.1F, 1.0F))
+  assert_true((p_near.z / p_near.w - 1.0F).abs() < 1.0e-4F)
+  let p_far = rcam
+    .projection_matrix()
+    .mul_vec4(@moonmath.Vec4::new(0.0F, 0.0F, -1000.0F, 1.0F))
+  assert_true(p_far.z / p_far.w < 0.001F)
+
+  let quad = @scene.Mesh::quad(width=2.0F, height=2.0F)
+  let tangents = quad.compute_tangents()
+  assert_eq(tangents.length(), 4)
+  assert_true(tangents[0].x > 0.9F)
+  let hit = quad
+    .pick_triangle(
+      @moonmath.Ray3::new(
+        @moonmath.Vec3::new(0.0F, 0.0F, 3.0F),
+        @moonmath.Vec3::new(0.0F, 0.0F, -1.0F),
+      ),
+    )
+    .unwrap()
+  assert_true((hit.t - 3.0F).abs() < 1.0e-4F)
+
+  let hiz = @scene.HiZBuffer::build(4, 4, Array::make(16, 0.3F))
+  assert_true(hiz.is_occluded(0.1F, 0.1F, 0.9F, 0.9F, 0.5F))
+  assert_true(!hiz.is_occluded(0.1F, 0.1F, 0.9F, 0.9F, 0.2F))
+
+  let lod = @scene.LodGroup::new([5.0F, 15.0F, 40.0F])
+  assert_eq(lod.select(2.0F), 0)
+  assert_eq(lod.select(10.0F), 1)
+  assert_eq(lod.select(100.0F), 3)
+
+  let ibl = @material.IblEnv::uniform(@moonmath.Vec3::new(0.5F, 0.6F, 0.7F))
+  let irr = ibl.eval_irradiance(@moonmath.Vec3::unit_y())
+  assert_true((irr.x - 0.5F).abs() < 1.0e-3F)
+  let (brdf_s, brdf_b) = @material.env_brdf_approx(0.8F, 0.3F)
+  assert_true(brdf_s >= 0.0F && brdf_s <= 1.0F)
+  assert_true(brdf_b >= 0.0F && brdf_b <= 1.0F)
+
+  let grid = @light.ClusterGrid::new(nx=4, ny=4, nz=4)
+  assert_eq(grid.count(), 64)
+  grid.insert_range(7, 1, 2, 1, 2, 0, 1)
+  assert_eq(grid.buckets[grid.index_of(1, 1, 0)].length(), 1)
+  assert_true(@light.pcss_penumbra(10.0F, 2.0F, 1.0F) > 3.9F)
+
+  let neu = @post.tonemap_channel(
+    0.5F,
+    @post.ToneMapOperator::KhronosPbrNeutral,
+  )
+  assert_true((neu - 0.5F).abs() < 1.0e-4F)
+  let agx = @post.tonemap_channel(0.8F, @post.ToneMapOperator::AgX)
+  assert_true(agx > 0.0F && agx <= 1.0F)
+}

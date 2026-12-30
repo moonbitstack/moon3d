@@ -61,41 +61,70 @@
 <a href="#scene-top">scene</a>
 <a class="sub" href="#scene-mesh_from_gltf">mesh_from_gltf</a>
 <a class="sub" href="#scene-gltfsceneloader">GltfSceneLoader</a>
+<a class="sub" href="#scene-hizbuffer">HiZBuffer</a>
+<a class="sub" href="#scene-lodgroup">LodGroup</a>
 <a class="sub" href="#scene-mesh">Mesh</a>
 <a class="sub" href="#scene-scene">Scene</a>
 <a class="sub" href="#scene-sceneasset">SceneAsset</a>
 <a class="sub" href="#scene-sceneloader">SceneLoader</a>
 <a class="sub" href="#scene-scenenode">SceneNode</a>
 <a class="sub" href="#scene-transform">Transform</a>
+<a class="sub" href="#scene-trihit">TriHit</a>
 <a class="sub" href="#scene-vertex3d">Vertex3D</a>
 <a href="#material-top">material</a>
+<a class="sub" href="#material-env_brdf_approx">env_brdf_approx</a>
 <a class="sub" href="#material-evaluate_pbr">evaluate_pbr</a>
 <a class="sub" href="#material-evaluate_toon">evaluate_toon</a>
 <a class="sub" href="#material-custommaterial">CustomMaterial</a>
+<a class="sub" href="#material-iblenv">IblEnv</a>
 <a class="sub" href="#material-material">Material</a>
 <a class="sub" href="#material-materialregistry">MaterialRegistry</a>
 <a class="sub" href="#material-pbrmaterial">PbrMaterial</a>
 <a class="sub" href="#material-toonmaterial">ToonMaterial</a>
 <a href="#light-top">light</a>
 <a class="sub" href="#light-compute_csm_splits">compute_csm_splits</a>
+<a class="sub" href="#light-pcss_penumbra">pcss_penumbra</a>
 <a class="sub" href="#light-ambientlight">AmbientLight</a>
 <a class="sub" href="#light-cascadesplit">CascadeSplit</a>
+<a class="sub" href="#light-clustergrid">ClusterGrid</a>
 <a class="sub" href="#light-directionallight">DirectionalLight</a>
 <a class="sub" href="#light-lightrig">LightRig</a>
 <a class="sub" href="#light-pointlight">PointLight</a>
+<a class="sub" href="#light-shadowconfig">ShadowConfig</a>
 <a class="sub" href="#light-spotlight">SpotLight</a>
 <a href="#post-top">post</a>
+<a class="sub" href="#post-tonemap_channel">tonemap_channel</a>
 <a class="sub" href="#post-bloompass">BloomPass</a>
 <a class="sub" href="#post-fxaapass">FxaaPass</a>
 <a class="sub" href="#post-postpass">PostPass</a>
 <a class="sub" href="#post-poststack">PostStack</a>
 <a class="sub" href="#post-tonemapoperator">ToneMapOperator</a>
 <a class="sub" href="#post-tonemappass">ToneMapPass</a>
+<a href="#graph-top">graph</a>
+<a class="sub" href="#graph-compiledgraph">CompiledGraph</a>
+<a class="sub" href="#graph-framegraph">FrameGraph</a>
+<a class="sub" href="#graph-passbuilder">PassBuilder</a>
+<a class="sub" href="#graph-passid">PassId</a>
+<a class="sub" href="#graph-rendernode">RenderNode</a>
+<a class="sub" href="#graph-resourcedesc">ResourceDesc</a>
+<a class="sub" href="#graph-resourceid">ResourceId</a>
+<a href="#skin-top">skin</a>
+<a class="sub" href="#skin-dqs_skin_point">dqs_skin_point</a>
+<a class="sub" href="#skin-lbs_skin_point">lbs_skin_point</a>
+<a class="sub" href="#skin-dualquat">DualQuat</a>
 <a href="#laws-top">laws</a>
+<a class="sub" href="#laws-alias_slot_bound">alias_slot_bound</a>
+<a class="sub" href="#laws-cascade_coverage_span">cascade_coverage_span</a>
 <a class="sub" href="#laws-clamp_toon_bands">clamp_toon_bands</a>
+<a class="sub" href="#laws-cluster_index_bound">cluster_index_bound</a>
 <a class="sub" href="#laws-cull_count_bound">cull_count_bound</a>
+<a class="sub" href="#laws-dead_pass_cull_bound">dead_pass_cull_bound</a>
+<a class="sub" href="#laws-lod_level_bound">lod_level_bound</a>
 <a class="sub" href="#laws-next_cascade_far">next_cascade_far</a>
+<a class="sub" href="#laws-reversed_z_order">reversed_z_order</a>
+<a class="sub" href="#laws-safe_exposure_milli">safe_exposure_milli</a>
 <a class="sub" href="#laws-safe_viewport_dim">safe_viewport_dim</a>
+<a class="sub" href="#laws-splat_tile_bound">splat_tile_bound</a>
   </aside>
 
   <article class="reader">
@@ -161,12 +190,12 @@
 <div class="api-entry" id="moon3d-mesh_pbr_wgsl">
 <h3><span class="kind">let</span>mesh_pbr_wgsl</h3>
 <pre class="sig">pub let mesh_pbr_wgsl : String</pre>
-<div class="doc"><p>WGSL shader for PBR-lit 3D meshes.</p></div>
+<div class="doc"><p>WGSL shader for Cook-Torrance GGX PBR-lit 3D meshes.</p></div>
 </div>
 <div class="api-entry" id="moon3d-mesh_toon_wgsl">
 <h3><span class="kind">let</span>mesh_toon_wgsl</h3>
 <pre class="sig">pub let mesh_toon_wgsl : String</pre>
-<div class="doc"><p>WGSL shader for cel-shaded Toon 3D meshes.</p></div>
+<div class="doc"><p>WGSL shader for cel-shaded Toon 3D meshes with rim highlight.</p></div>
 </div>
 <div class="api-entry" id="moon3d-renderer3d">
 <h3><span class="kind struct">struct</span>Renderer3D</h3>
@@ -225,6 +254,11 @@ optionally applying a <code>PostStack</code>.</p></div>
 <pre class="sig">pub fn Camera::frustum(Self) -&gt; @moonmath.Frustum?</pre>
 <div class="doc"><p>Six-plane frustum of the camera, or None when the matrix is degenerate.</p></div>
 </div>
+<div class="member" id="camera-camera-is_reversed_z">
+<h3><span class="kind method">method</span>Camera::is_reversed_z</h3>
+<pre class="sig">pub fn Camera::is_reversed_z(Self) -&gt; Bool</pre>
+<div class="doc"><p>Returns true when the camera uses an infinite-far reversed-Z projection.</p></div>
+</div>
 <div class="member" id="camera-camera-new">
 <h3><span class="kind method">method</span>Camera::new</h3>
 <pre class="sig">pub fn Camera::new(position? : @moonmath.Vec3, target? : @moonmath.Vec3, up? : @moonmath.Vec3, aspect? : Float, projection? : Projection) -&gt; Self</pre>
@@ -233,7 +267,8 @@ optionally applying a <code>PostStack</code>.</p></div>
 <div class="member" id="camera-camera-projection_matrix">
 <h3><span class="kind method">method</span>Camera::projection_matrix</h3>
 <pre class="sig">pub fn Camera::projection_matrix(Self) -&gt; @moonmath.Mat4</pre>
-<div class="doc"><p>Projection matrix mapping camera space to the 0..1 depth range.</p></div>
+<div class="doc"><p>Projection matrix mapping camera space to the 0..1 depth range.
+<code>PerspectiveReversedZ</code> maps near to 1 and infinity to 0.</p></div>
 </div>
 <div class="member" id="camera-camera-right">
 <h3><span class="kind method">method</span>Camera::right</h3>
@@ -334,7 +369,7 @@ optionally applying a <code>PostStack</code>.</p></div>
 <h3><span class="kind enum">enum</span>Projection</h3>
 <div class="doc"><p>Camera projection mode.</p></div>
 <pre class="sig">pub(all) enum Projection {</pre>
-<ul class="variants"><li>Perspective(fov_y~ : Float, near~ : Float, far~ : Float)</li><li>Orthographic(half_height~ : Float, near~ : Float, far~ : Float)</li></ul>
+<ul class="variants"><li>Perspective(fov_y~ : Float, near~ : Float, far~ : Float)</li><li>PerspectiveReversedZ(fov_y~ : Float, near~ : Float)</li><li>Orthographic(half_height~ : Float, near~ : Float, far~ : Float)</li></ul>
 <div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
 </div>
 </section>
@@ -343,7 +378,7 @@ optionally applying a <code>PostStack</code>.</p></div>
 <p class="api-intro">The scene graph: parented nodes, TRS transforms, mesh primitives, BVH culling and ray picking, and the glTF scene loader.</p>
 <div class="api-entry" id="scene-mesh_from_gltf">
 <h3><span class="kind">fn</span>mesh_from_gltf</h3>
-<pre class="sig">pub fn mesh_from_gltf(@moongltf.Gltf, Int32) -&gt; Mesh raise</pre>
+<pre class="sig">pub fn mesh_from_gltf(@moonbitstack/moongltf/spec.Gltf, Int32) -&gt; Mesh raise</pre>
 <div class="doc"><p>Converts a glTF mesh at <code>mesh_index</code> into a <code>moon3d</code> <code>Mesh</code>, merging all
 triangle primitives, validating index bounds, and computing flat triangle
 normals when <code>NORMAL</code> is omitted.</p></div>
@@ -368,6 +403,44 @@ registered by URI.</p></div>
 </div>
 </div>
 </div>
+<div class="api-entry" id="scene-hizbuffer">
+<h3><span class="kind struct">struct</span>HiZBuffer</h3>
+<div class="doc"><p>Conservative hierarchical-Z depth pyramid for software/CPU occlusion culling.</p></div>
+<pre class="sig">pub struct HiZBuffer {</pre>
+<ul class="variants"><li>width : Int32</li><li>height : Int32</li><li>levels : Array[Array[Float]]</li></ul>
+<div class="members">
+<div class="member" id="scene-hizbuffer-build">
+<h3><span class="kind method">method</span>HiZBuffer::build</h3>
+<pre class="sig">pub fn HiZBuffer::build(Int32, Int32, Array[Float]) -&gt; Self</pre>
+<div class="doc"><p>Builds a max-depth mip pyramid from a linear depth buffer in [0, 1].</p></div>
+</div>
+<div class="member" id="scene-hizbuffer-is_occluded">
+<h3><span class="kind method">method</span>HiZBuffer::is_occluded</h3>
+<pre class="sig">pub fn HiZBuffer::is_occluded(Self, Float, Float, Float, Float, Float) -&gt; Bool</pre>
+<div class="doc"><p>Returns true if a screen-space rectangle [u0,u1]×[v0,v1] at minimum depth <code>min_z</code>
+is strictly behind every occluder in the coarsest covering pyramid level.</p></div>
+</div>
+</div>
+</div>
+<div class="api-entry" id="scene-lodgroup">
+<h3><span class="kind struct">struct</span>LodGroup</h3>
+<div class="doc"><p>Distance-driven level-of-detail selector.</p></div>
+<pre class="sig">pub(all) struct LodGroup {</pre>
+<ul class="variants"><li>distances : Array[Float]</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="scene-lodgroup-new">
+<h3><span class="kind method">method</span>LodGroup::new</h3>
+<pre class="sig">pub fn LodGroup::new(Array[Float]) -&gt; Self</pre>
+<div class="doc"><p>Creates an LOD group from ascending switch distances.</p></div>
+</div>
+<div class="member" id="scene-lodgroup-select">
+<h3><span class="kind method">method</span>LodGroup::select</h3>
+<pre class="sig">pub fn LodGroup::select(Self, Float) -&gt; Int32</pre>
+<div class="doc"><p>Selects the LOD index for a camera-to-object distance.</p></div>
+</div>
+</div>
+</div>
 <div class="api-entry" id="scene-mesh">
 <h3><span class="kind struct">struct</span>Mesh</h3>
 <div class="doc"><p>Indexed triangle mesh with precomputed local AABB.</p></div>
@@ -375,6 +448,11 @@ registered by URI.</p></div>
 <ul class="variants"><li>vertices : Array[Vertex3D]</li><li>indices : Array[UInt16]</li><li>bounds : @moonmath.Aabb3</li></ul>
 <div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
 <div class="members">
+<div class="member" id="scene-mesh-compute_tangents">
+<h3><span class="kind method">method</span>Mesh::compute_tangents</h3>
+<pre class="sig">pub fn Mesh::compute_tangents(Self) -&gt; Array[@moonmath.Vec4]</pre>
+<div class="doc"><p>Computes orthonormal vertex tangents (XYZ direction + W handedness) from UV gradients.</p></div>
+</div>
 <div class="member" id="scene-mesh-cube">
 <h3><span class="kind method">method</span>Mesh::cube</h3>
 <pre class="sig">pub fn Mesh::cube(size? : Float) -&gt; Self</pre>
@@ -384,6 +462,11 @@ registered by URI.</p></div>
 <h3><span class="kind method">method</span>Mesh::new</h3>
 <pre class="sig">pub fn Mesh::new(Array[Vertex3D], Array[UInt16]) -&gt; Self</pre>
 <div class="doc"><p>Builds an indexed mesh and computes its local AABB from the vertices.</p></div>
+</div>
+<div class="member" id="scene-mesh-pick_triangle">
+<h3><span class="kind method">method</span>Mesh::pick_triangle</h3>
+<pre class="sig">pub fn Mesh::pick_triangle(Self, @moonmath.Ray3, max_t? : Float) -&gt; TriHit?</pre>
+<div class="doc"><p>Nearest Möller–Trumbore ray-triangle intersection against this mesh.</p></div>
 </div>
 <div class="member" id="scene-mesh-plane">
 <h3><span class="kind method">method</span>Mesh::plane</h3>
@@ -430,7 +513,7 @@ registered by URI.</p></div>
 </div>
 <div class="member" id="scene-scene-from_gltf">
 <h3><span class="kind method">method</span>Scene::from_gltf</h3>
-<pre class="sig">pub fn Scene::from_gltf(@moongltf.Gltf) -&gt; Self raise</pre>
+<pre class="sig">pub fn Scene::from_gltf(@moonbitstack/moongltf/spec.Gltf) -&gt; Self raise</pre>
 <div class="doc"><p>Assembles a <code>moon3d</code> <code>Scene</code> from a parsed <code>@moongltf.Gltf</code> document,
 converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 </div>
@@ -451,7 +534,7 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 </div>
 <div class="member" id="scene-scene-to_pass3d">
 <h3><span class="kind method">method</span>Scene::to_pass3d</h3>
-<pre class="sig">pub fn Scene::to_pass3d(Self, String, @moonmath.Rect, @camera.Camera, clear_color? : @moonrgba.Color, scene_tag? : String) -&gt; @spec.Pass3D</pre>
+<pre class="sig">pub fn Scene::to_pass3d(Self, String, @moonmath.Rect, @camera.Camera, clear_color? : @moonrgba.Color, scene_tag? : String) -&gt; @moonbitstack/moonsurf/spec.Pass3D</pre>
 <div class="doc"><p>Export a moonsurf Pass3D surface specification from this scene and camera.</p></div>
 </div>
 <div class="member" id="scene-scene-visible_nodes">
@@ -521,6 +604,13 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 </div>
 </div>
 </div>
+<div class="api-entry" id="scene-trihit">
+<h3><span class="kind struct">struct</span>TriHit</h3>
+<div class="doc"><p>Triangle-level ray hit in local mesh space.</p></div>
+<pre class="sig">pub(all) struct TriHit {</pre>
+<ul class="variants"><li>t : Float</li><li>triangle : Int32</li><li>u : Float</li><li>v : Float</li><li>normal : @moonmath.Vec3</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+</div>
 <div class="api-entry" id="scene-vertex3d">
 <h3><span class="kind struct">struct</span>Vertex3D</h3>
 <div class="doc"><p>Interleaved 3D vertex with position, normal, and UV coordinates.</p></div>
@@ -539,6 +629,11 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 <section class="api-pkg" id="material-top">
 <div class="api-band"><h2>material</h2><span class="route">moonbitstack/moon3d/material</span></div>
 <p class="api-intro">The open Material trait, metallic-roughness PBR, cel-shaded Toon, custom closures and the name registry.</p>
+<div class="api-entry" id="material-env_brdf_approx">
+<h3><span class="kind">fn</span>env_brdf_approx</h3>
+<pre class="sig">pub fn env_brdf_approx(Float, Float) -&gt; (Float, Float)</pre>
+<div class="doc"><p>Analytical Split-Sum environment BRDF approximation returning <code>(scale, bias)</code>.</p></div>
+</div>
 <div class="api-entry" id="material-evaluate_pbr">
 <h3><span class="kind">fn</span>evaluate_pbr</h3>
 <pre class="sig">pub fn evaluate_pbr(PbrMaterial, @moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -&gt; @moonrgba.Color</pre>
@@ -560,6 +655,30 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 <h3><span class="kind method">method</span>CustomMaterial::new</h3>
 <pre class="sig">pub fn CustomMaterial::new(String, @moonrgba.Color, FixedArray[Float], (@moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -&gt; @moonrgba.Color) -&gt; Self</pre>
 <div class="doc"><p>Creates a custom material from a name, base colour, uniform floats and a shading closure.</p></div>
+</div>
+</div>
+</div>
+<div class="api-entry" id="material-iblenv">
+<h3><span class="kind struct">struct</span>IblEnv</h3>
+<div class="doc"><p>L2 spherical harmonics irradiance environment for Image-Based Lighting (IBL).</p></div>
+<pre class="sig">pub(all) struct IblEnv {</pre>
+<ul class="variants"><li>coeffs : FixedArray[@moonmath.Vec3]</li><li>intensity : Float</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="material-iblenv-eval_irradiance">
+<h3><span class="kind method">method</span>IblEnv::eval_irradiance</h3>
+<pre class="sig">pub fn IblEnv::eval_irradiance(Self, @moonmath.Vec3) -&gt; @moonmath.Vec3</pre>
+<div class="doc"><p>Evaluates L2 spherical harmonics diffuse irradiance along unit normal <code>n</code>.</p></div>
+</div>
+<div class="member" id="material-iblenv-hemisphere">
+<h3><span class="kind method">method</span>IblEnv::hemisphere</h3>
+<pre class="sig">pub fn IblEnv::hemisphere(@moonmath.Vec3, @moonmath.Vec3, intensity? : Float) -&gt; Self</pre>
+<div class="doc"><p>Creates a sky-to-ground hemisphere gradient IBL environment.</p></div>
+</div>
+<div class="member" id="material-iblenv-uniform">
+<h3><span class="kind method">method</span>IblEnv::uniform</h3>
+<pre class="sig">pub fn IblEnv::uniform(@moonmath.Vec3, intensity? : Float) -&gt; Self</pre>
+<div class="doc"><p>Creates a uniform ambient IBL environment from a single linear RGB colour.</p></div>
 </div>
 </div>
 </div>
@@ -628,11 +747,16 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 </section>
 <section class="api-pkg" id="light-top">
 <div class="api-band"><h2>light</h2><span class="route">moonbitstack/moon3d/light</span></div>
-<p class="api-intro">Ambient, directional, point and spot lights, rigs and the cascaded shadow split solver.</p>
+<p class="api-intro">Ambient, directional, point and spot lights, rigs, clustered grids, PCSS helpers and the cascaded shadow split solver.</p>
 <div class="api-entry" id="light-compute_csm_splits">
 <h3><span class="kind">fn</span>compute_csm_splits</h3>
 <pre class="sig">pub fn compute_csm_splits(Float, Float, count? : Int32, lambda? : Float, light_dir? : @moonmath.Vec3, focus_center? : @moonmath.Vec3) -&gt; Array[CascadeSplit]</pre>
 <div class="doc"><p>Practical split scheme (log-uniform blend) for Cascaded Shadow Maps.</p></div>
+</div>
+<div class="api-entry" id="light-pcss_penumbra">
+<h3><span class="kind">fn</span>pcss_penumbra</h3>
+<pre class="sig">pub fn pcss_penumbra(Float, Float, Float) -&gt; Float</pre>
+<div class="doc"><p>Estimates Fernando PCSS penumbra radius from receiver and average blocker depth.</p></div>
 </div>
 <div class="api-entry" id="light-ambientlight">
 <h3><span class="kind struct">struct</span>AmbientLight</h3>
@@ -654,6 +778,40 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 <pre class="sig">pub(all) struct CascadeSplit {</pre>
 <ul class="variants"><li>near_z : Float</li><li>far_z : Float</li><li>light_view_proj : @moonmath.Mat4</li></ul>
 <div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+</div>
+<div class="api-entry" id="light-clustergrid">
+<h3><span class="kind struct">struct</span>ClusterGrid</h3>
+<div class="doc"><p>3D view-frustum light cluster grid for Clustered Forward+ shading.</p></div>
+<pre class="sig">pub(all) struct ClusterGrid {</pre>
+<ul class="variants"><li>nx : Int32</li><li>ny : Int32</li><li>nz : Int32</li><li>buckets : Array[Array[Int32]]</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="light-clustergrid-clear">
+<h3><span class="kind method">method</span>ClusterGrid::clear</h3>
+<pre class="sig">pub fn ClusterGrid::clear(Self) -&gt; Unit</pre>
+<div class="doc"><p>Clears every cluster bucket before binning a new frame.</p></div>
+</div>
+<div class="member" id="light-clustergrid-count">
+<h3><span class="kind method">method</span>ClusterGrid::count</h3>
+<pre class="sig">pub fn ClusterGrid::count(Self) -&gt; Int32</pre>
+<div class="doc"><p>Total number of clusters in the grid.</p></div>
+</div>
+<div class="member" id="light-clustergrid-index_of">
+<h3><span class="kind method">method</span>ClusterGrid::index_of</h3>
+<pre class="sig">pub fn ClusterGrid::index_of(Self, Int32, Int32, Int32) -&gt; Int32</pre>
+<div class="doc"><p>Flat bucket index for <code>(cx, cy, cz)</code>, clamped inside grid bounds.</p></div>
+</div>
+<div class="member" id="light-clustergrid-insert_range">
+<h3><span class="kind method">method</span>ClusterGrid::insert_range</h3>
+<pre class="sig">pub fn ClusterGrid::insert_range(Self, Int32, Int32, Int32, Int32, Int32, Int32, Int32) -&gt; Unit</pre>
+<div class="doc"><p>Bins a light index into every cluster overlapped by <code>[x0..x1] × [y0..y1] × [z0..z1]</code>.</p></div>
+</div>
+<div class="member" id="light-clustergrid-new">
+<h3><span class="kind method">method</span>ClusterGrid::new</h3>
+<pre class="sig">pub fn ClusterGrid::new(nx? : Int32, ny? : Int32, nz? : Int32) -&gt; Self</pre>
+<div class="doc"><p>Creates an empty <code>nx × ny × nz</code> cluster grid.</p></div>
+</div>
+</div>
 </div>
 <div class="api-entry" id="light-directionallight">
 <h3><span class="kind struct">struct</span>DirectionalLight</h3>
@@ -702,6 +860,20 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 </div>
 </div>
 </div>
+<div class="api-entry" id="light-shadowconfig">
+<h3><span class="kind struct">struct</span>ShadowConfig</h3>
+<div class="doc"><p>Configuration for shadow map filtering and cascade resolution.</p></div>
+<pre class="sig">pub(all) struct ShadowConfig {</pre>
+<ul class="variants"><li>resolution : Int32</li><li>cascades : Int32</li><li>bias : Float</li><li>normal_bias : Float</li><li>light_size : Float</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="light-shadowconfig-new">
+<h3><span class="kind method">method</span>ShadowConfig::new</h3>
+<pre class="sig">pub fn ShadowConfig::new(resolution? : Int32, cascades? : Int32, bias? : Float, normal_bias? : Float, light_size? : Float) -&gt; Self</pre>
+<div class="doc"><p>Creates a default texel-stabilised 4-cascade shadow configuration.</p></div>
+</div>
+</div>
+</div>
 <div class="api-entry" id="light-spotlight">
 <h3><span class="kind struct">struct</span>SpotLight</h3>
 <div class="doc"><p>Cone spotlight with smooth inner/outer angular falloff.</p></div>
@@ -724,7 +896,12 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 </section>
 <section class="api-pkg" id="post-top">
 <div class="api-band"><h2>post</h2><span class="route">moonbitstack/moon3d/post</span></div>
-<p class="api-intro">Ordered post-processing passes over RGBA8 buffers: bloom, tone mapping and FXAA.</p>
+<p class="api-intro">Ordered post-processing passes over RGBA8 buffers: bloom, tone mapping (Reinhard, ACES, AgX, Khronos PBR Neutral) and FXAA.</p>
+<div class="api-entry" id="post-tonemap_channel">
+<h3><span class="kind">fn</span>tonemap_channel</h3>
+<pre class="sig">pub fn tonemap_channel(Float, ToneMapOperator) -&gt; Float</pre>
+<div class="doc"><p>Scalar tone mapping curve mapping linear HDR channel values into [0, 1].</p></div>
+</div>
 <div class="api-entry" id="post-bloompass">
 <h3><span class="kind struct">struct</span>BloomPass</h3>
 <div class="doc"><p>Separable highlight bloom pass.</p></div>
@@ -791,7 +968,7 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 <h3><span class="kind enum">enum</span>ToneMapOperator</h3>
 <div class="doc"><p>Tone mapping operator.</p></div>
 <pre class="sig">pub(all) enum ToneMapOperator {</pre>
-<ul class="variants"><li>Reinhard</li><li>AcesFilmic</li></ul>
+<ul class="variants"><li>Reinhard</li><li>AcesFilmic</li><li>AgX</li><li>KhronosPbrNeutral</li></ul>
 <div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
 </div>
 <div class="api-entry" id="post-tonemappass">
@@ -804,33 +981,223 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 <div class="member" id="post-tonemappass-new">
 <h3><span class="kind method">method</span>ToneMapPass::new</h3>
 <pre class="sig">pub fn ToneMapPass::new(operator? : ToneMapOperator, exposure? : Float) -&gt; Self</pre>
-<div class="doc"><p>Creates an exposure and tone-mapping pass using Reinhard or ACES filmic.</p></div>
+<div class="doc"><p>Creates an exposure and tone-mapping pass.</p></div>
+</div>
+</div>
+</div>
+</section>
+<section class="api-pkg" id="graph-top">
+<div class="api-band"><h2>graph</h2><span class="route">moonbitstack/moon3d/graph</span></div>
+<p class="api-intro">Declarative FrameGraph DAG compiler with dead-pass culling, topological sorting and transient resource aliasing.</p>
+<div class="api-entry" id="graph-compiledgraph">
+<h3><span class="kind struct">struct</span>CompiledGraph</h3>
+<div class="doc"><p>Result of compiling a <code>FrameGraph</code>: execution order, culled count and alias slots.</p></div>
+<pre class="sig">pub(all) struct CompiledGraph {</pre>
+<ul class="variants"><li>order : Array[PassId]</li><li>culled_passes : Int32</li><li>physical_slots : Array[Int32]</li><li>transient_count : Int32</li><li>alias_count : Int32</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+</div>
+<div class="api-entry" id="graph-framegraph">
+<h3><span class="kind struct">struct</span>FrameGraph</h3>
+<div class="doc"><p>Declarative render-pass DAG with dead-pass culling and transient resource aliasing.</p></div>
+<pre class="sig">pub struct FrameGraph {</pre>
+<ul class="variants"><li>resources : Array[ResourceDesc]</li><li>// private fields</li></ul>
+<div class="members">
+<div class="member" id="graph-framegraph-add_pass">
+<h3><span class="kind method">method</span>FrameGraph::add_pass</h3>
+<pre class="sig">pub fn FrameGraph::add_pass(Self, String, (PassBuilder) -&gt; Unit, keep_alive? : Bool, node? : &amp;RenderNode) -&gt; PassId</pre>
+<div class="doc"><p>Declares a render pass using <code>setup</code> to record resource reads and writes.</p></div>
+</div>
+<div class="member" id="graph-framegraph-compile">
+<h3><span class="kind method">method</span>FrameGraph::compile</h3>
+<pre class="sig">pub fn FrameGraph::compile(Self) -&gt; CompiledGraph raise</pre>
+<div class="doc"><p>Compiles the DAG: dead-pass culling from external outputs, topological sort,
+and greedy lifetime-interval graph coloring for transient resource aliasing.</p></div>
+</div>
+<div class="member" id="graph-framegraph-create_resource">
+<h3><span class="kind method">method</span>FrameGraph::create_resource</h3>
+<pre class="sig">pub fn FrameGraph::create_resource(Self, ResourceDesc) -&gt; ResourceId</pre>
+<div class="doc"><p>Registers a virtual resource and returns its handle.</p></div>
+</div>
+<div class="member" id="graph-framegraph-execute">
+<h3><span class="kind method">method</span>FrameGraph::execute</h3>
+<pre class="sig">pub fn FrameGraph::execute(Self, CompiledGraph) -&gt; Unit</pre>
+<div class="doc"><p>Executes every live compiled pass in topological order.</p></div>
+</div>
+<div class="member" id="graph-framegraph-new">
+<h3><span class="kind method">method</span>FrameGraph::new</h3>
+<pre class="sig">pub fn FrameGraph::new() -&gt; Self</pre>
+<div class="doc"><p>Creates an empty declarative <code>FrameGraph</code>.</p></div>
+</div>
+<div class="member" id="graph-framegraph-pass_name">
+<h3><span class="kind method">method</span>FrameGraph::pass_name</h3>
+<pre class="sig">pub fn FrameGraph::pass_name(Self, PassId) -&gt; String</pre>
+<div class="doc"><p>Name of a declared pass.</p></div>
+</div>
+</div>
+</div>
+<div class="api-entry" id="graph-passbuilder">
+<h3><span class="kind struct">struct</span>PassBuilder</h3>
+<div class="doc"><p>Builder passed to a render pass to declare resource reads and writes.</p></div>
+<pre class="sig">pub struct PassBuilder {</pre>
+<ul class="variants"><li>reads : Array[ResourceId]</li><li>writes : Array[ResourceId]</li></ul>
+<div class="members">
+<div class="member" id="graph-passbuilder-new">
+<h3><span class="kind method">method</span>PassBuilder::new</h3>
+<pre class="sig">pub fn PassBuilder::new() -&gt; Self</pre>
+<div class="doc"><p>Creates an empty pass builder.</p></div>
+</div>
+<div class="member" id="graph-passbuilder-read">
+<h3><span class="kind method">method</span>PassBuilder::read</h3>
+<pre class="sig">pub fn PassBuilder::read(Self, ResourceId) -&gt; Unit</pre>
+<div class="doc"><p>Declares that this pass reads <code>res</code>.</p></div>
+</div>
+<div class="member" id="graph-passbuilder-write">
+<h3><span class="kind method">method</span>PassBuilder::write</h3>
+<pre class="sig">pub fn PassBuilder::write(Self, ResourceId) -&gt; Unit</pre>
+<div class="doc"><p>Declares that this pass writes <code>res</code>.</p></div>
+</div>
+</div>
+</div>
+<div class="api-entry" id="graph-passid">
+<h3><span class="kind struct">struct</span>PassId</h3>
+<div class="doc"><p>Opaque handle to a declared render pass inside a <code>FrameGraph</code>.</p></div>
+<pre class="sig">pub(all) struct PassId {</pre>
+<ul class="variants"><li>index : Int32</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Hash</code>, <code>Debug</code>.</p></div>
+</div>
+<div class="api-entry" id="graph-rendernode">
+<h3><span class="kind trait">trait</span>RenderNode</h3>
+<div class="doc"><p>Open seam for custom render passes scheduled by <code>FrameGraph</code>.</p></div>
+<pre class="sig">pub(open) trait RenderNode {</pre>
+<ul class="variants"><li>fn pass_name(Self) -&gt; String</li><li>fn execute(Self) -&gt; Unit</li></ul>
+</div>
+<div class="api-entry" id="graph-resourcedesc">
+<h3><span class="kind struct">struct</span>ResourceDesc</h3>
+<div class="doc"><p>Descriptor for a transient or external texture resource.</p></div>
+<pre class="sig">pub(all) struct ResourceDesc {</pre>
+<ul class="variants"><li>name : String</li><li>width : Int32</li><li>height : Int32</li><li>format_tag : String</li><li>external : Bool</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="graph-resourcedesc-external">
+<h3><span class="kind method">method</span>ResourceDesc::external</h3>
+<pre class="sig">pub fn ResourceDesc::external(String, Int32, Int32, format_tag? : String) -&gt; Self</pre>
+<div class="doc"><p>Creates an external resource descriptor (e.g. swapchain or readback target).</p></div>
+</div>
+<div class="member" id="graph-resourcedesc-transient">
+<h3><span class="kind method">method</span>ResourceDesc::transient</h3>
+<pre class="sig">pub fn ResourceDesc::transient(String, Int32, Int32, format_tag? : String) -&gt; Self</pre>
+<div class="doc"><p>Creates a transient texture descriptor that participates in memory aliasing.</p></div>
+</div>
+</div>
+</div>
+<div class="api-entry" id="graph-resourceid">
+<h3><span class="kind struct">struct</span>ResourceId</h3>
+<div class="doc"><p>Opaque handle to a virtual resource managed by a <code>FrameGraph</code>.</p></div>
+<pre class="sig">pub(all) struct ResourceId {</pre>
+<ul class="variants"><li>index : Int32</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Hash</code>, <code>Debug</code>.</p></div>
+</div>
+</section>
+<section class="api-pkg" id="skin-top">
+<div class="api-band"><h2>skin</h2><span class="route">moonbitstack/moon3d/skin</span></div>
+<p class="api-intro">Linear blend skinning (LBS) and volume-preserving dual quaternion skinning (DQS).</p>
+<div class="api-entry" id="skin-dqs_skin_point">
+<h3><span class="kind">fn</span>dqs_skin_point</h3>
+<pre class="sig">pub fn dqs_skin_point(@moonmath.Vec3, Array[DualQuat], FixedArray[Int32], FixedArray[Float]) -&gt; @moonmath.Vec3</pre>
+<div class="doc"><p>Dual Quaternion Skinning (DQS) preserving volume under large joint twists.</p></div>
+</div>
+<div class="api-entry" id="skin-lbs_skin_point">
+<h3><span class="kind">fn</span>lbs_skin_point</h3>
+<pre class="sig">pub fn lbs_skin_point(@moonmath.Vec3, Array[@moonmath.Mat4], FixedArray[Int32], FixedArray[Float]) -&gt; @moonmath.Vec3</pre>
+<div class="doc"><p>Linear Blend Skinning (LBS) over a palette of bone matrices and up to 4 influences.</p></div>
+</div>
+<div class="api-entry" id="skin-dualquat">
+<h3><span class="kind struct">struct</span>DualQuat</h3>
+<div class="doc"><p>Unit dual quaternion representing a rigid bone transform (rotation + translation).</p></div>
+<pre class="sig">pub(all) struct DualQuat {</pre>
+<ul class="variants"><li>real : @moonmath.Quat</li><li>dual : @moonmath.Quat</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="skin-dualquat-from_rt">
+<h3><span class="kind method">method</span>DualQuat::from_rt</h3>
+<pre class="sig">pub fn DualQuat::from_rt(@moonmath.Quat, @moonmath.Vec3) -&gt; Self</pre>
+<div class="doc"><p>Constructs a rigid dual quaternion from a unit rotation and translation vector.</p></div>
+</div>
+<div class="member" id="skin-dualquat-identity">
+<h3><span class="kind method">method</span>DualQuat::identity</h3>
+<pre class="sig">pub fn DualQuat::identity() -&gt; Self</pre>
+<div class="doc"><p>Identity rigid dual quaternion.</p></div>
+</div>
+<div class="member" id="skin-dualquat-transform_point">
+<h3><span class="kind method">method</span>DualQuat::transform_point</h3>
+<pre class="sig">pub fn DualQuat::transform_point(Self, @moonmath.Vec3) -&gt; @moonmath.Vec3</pre>
+<div class="doc"><p>Transforms a 3D point using this unit dual quaternion.</p></div>
 </div>
 </div>
 </div>
 </section>
 <section class="api-pkg" id="laws-top">
 <div class="api-band"><h2>laws</h2><span class="route">moonbitstack/moon3d/laws</span></div>
-<p class="api-intro">Pure invariants proved with `moon prove`: band clamping, cascade monotonicity and culling bounds.</p>
+<p class="api-intro">Pure invariants proved with `moon prove`: band clamping, cascade monotonicity, aliasing, reversed-Z and culling bounds.</p>
+<div class="api-entry" id="laws-alias_slot_bound">
+<h3><span class="kind">fn</span>alias_slot_bound</h3>
+<pre class="sig">pub fn alias_slot_bound(Int32, Int32) -&gt; Int32</pre>
+<div class="doc"><p>Proves a physical transient alias slot index stays strictly below <code>slot_count</code>.</p></div>
+</div>
+<div class="api-entry" id="laws-cascade_coverage_span">
+<h3><span class="kind">fn</span>cascade_coverage_span</h3>
+<pre class="sig">pub fn cascade_coverage_span(Int32, Int32, Int32) -&gt; Int32</pre>
+<div class="doc"><p>Proves two contiguous cascade spans cover <code>[near, near + span_a + span_b]</code> seamlessly.</p></div>
+</div>
 <div class="api-entry" id="laws-clamp_toon_bands">
 <h3><span class="kind">fn</span>clamp_toon_bands</h3>
 <pre class="sig">pub fn clamp_toon_bands(Int32) -&gt; Int32</pre>
 <div class="doc"><p>Clamps a Toon band count into the proved range 2..16.</p></div>
+</div>
+<div class="api-entry" id="laws-cluster_index_bound">
+<h3><span class="kind">fn</span>cluster_index_bound</h3>
+<pre class="sig">pub fn cluster_index_bound(Int32, Int32, Int32, Int32, Int32, Int32) -&gt; Int32</pre>
+<div class="doc"><p>Proves a flattened 3D cluster index stays strictly inside <code>[0, nx * ny * nz)</code>.</p></div>
 </div>
 <div class="api-entry" id="laws-cull_count_bound">
 <h3><span class="kind">fn</span>cull_count_bound</h3>
 <pre class="sig">pub fn cull_count_bound(Int32, Int32) -&gt; Int32</pre>
 <div class="doc"><p>Clamps a visible node count into the proved range 0..total.</p></div>
 </div>
+<div class="api-entry" id="laws-dead_pass_cull_bound">
+<h3><span class="kind">fn</span>dead_pass_cull_bound</h3>
+<pre class="sig">pub fn dead_pass_cull_bound(Int32, Int32) -&gt; Int32</pre>
+<div class="doc"><p>Proves dead-pass culling never increases the executed pass count.</p></div>
+</div>
+<div class="api-entry" id="laws-lod_level_bound">
+<h3><span class="kind">fn</span>lod_level_bound</h3>
+<pre class="sig">pub fn lod_level_bound(Int32, Int32) -&gt; Int32</pre>
+<div class="doc"><p>Proves a selected LOD level index stays within <code>0..max_lod</code>.</p></div>
+</div>
 <div class="api-entry" id="laws-next_cascade_far">
 <h3><span class="kind">fn</span>next_cascade_far</h3>
 <pre class="sig">pub fn next_cascade_far(Int32, Int32) -&gt; Int32</pre>
 <div class="doc"><p>Returns the next cascade far plane, proved strictly greater than <code>prev_far</code>.</p></div>
 </div>
+<div class="api-entry" id="laws-reversed_z_order">
+<h3><span class="kind">fn</span>reversed_z_order</h3>
+<pre class="sig">pub fn reversed_z_order(Int32, Int32) -&gt; Bool</pre>
+<div class="doc"><p>Proves reversed-Z depth ordering maps near plane strictly higher than far plane.</p></div>
+</div>
+<div class="api-entry" id="laws-safe_exposure_milli">
+<h3><span class="kind">fn</span>safe_exposure_milli</h3>
+<pre class="sig">pub fn safe_exposure_milli(Int32) -&gt; Int32</pre>
+<div class="doc"><p>Proves a tone-mapping exposure factor (scaled by 1000) stays positive and bounded.</p></div>
+</div>
 <div class="api-entry" id="laws-safe_viewport_dim">
 <h3><span class="kind">fn</span>safe_viewport_dim</h3>
 <pre class="sig">pub fn safe_viewport_dim(Int32) -&gt; Int32</pre>
 <div class="doc"><p>Clamps a viewport dimension into the proved range 1..16384.</p></div>
+</div>
+<div class="api-entry" id="laws-splat_tile_bound">
+<h3><span class="kind">fn</span>splat_tile_bound</h3>
+<pre class="sig">pub fn splat_tile_bound(Int32, Int32, Int32, Int32) -&gt; Int32</pre>
+<div class="doc"><p>Proves a 3DGS tile index stays within <code>[0, tiles_x * tiles_y)</code>.</p></div>
 </div>
 </section>
 <div class="pager"><a class="btn btn-ghost" href="guide.html">← Guide</a><a class="btn btn-ghost" href="https://github.com/moonbitstack/moon3d" rel="noopener">GitHub</a></div>

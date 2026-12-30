@@ -1,0 +1,28 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moon3d/skin"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonmath",
+}
+
+// Values
+pub fn dqs_skin_point(@moonmath.Vec3, Array[DualQuat], FixedArray[Int32], FixedArray[Float]) -> @moonmath.Vec3
+
+pub fn lbs_skin_point(@moonmath.Vec3, Array[@moonmath.Mat4], FixedArray[Int32], FixedArray[Float]) -> @moonmath.Vec3
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct DualQuat {
+  real : @moonmath.Quat
+  dual : @moonmath.Quat
+}
+pub fn DualQuat::from_rt(@moonmath.Quat, @moonmath.Vec3) -> Self
+pub fn DualQuat::identity() -> Self
+pub fn DualQuat::transform_point(Self, @moonmath.Vec3) -> @moonmath.Vec3
+
+// Type aliases
+
+// Traits

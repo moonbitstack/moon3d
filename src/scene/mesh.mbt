@@ -47,6 +47,108 @@ pub fn Mesh::triangle_count(self : Mesh) -> Int32 {
 }
 
 ///|
+/// Computes orthonormal vertex tangents (XYZ direction + W handedness) from UV gradients.
+pub fn Mesh::compute_tangents(self : Mesh) -> Array[@moonmath.Vec4] {
+  let n = self.vertices.length()
+  let tan1 = Array::make(n, @moonmath.Vec3::zero())
+  let tan2 = Array::make(n, @moonmath.Vec3::zero())
+  let mut k = 0
+  while k + 2 < self.indices.length() {
+    let i0 = self.indices[k].to_int()
+    let i1 = self.indices[k + 1].to_int()
+    let i2 = self.indices[k + 2].to_int()
+    if i0 < n && i1 < n && i2 < n {
+      let v0 = self.vertices[i0]
+      let v1 = self.vertices[i1]
+      let v2 = self.vertices[i2]
+      let e1 = v1.position - v0.position
+      let e2 = v2.position - v0.position
+      let du1 = v1.uv.x - v0.uv.x
+      let dv1 = v1.uv.y - v0.uv.y
+      let du2 = v2.uv.x - v0.uv.x
+      let dv2 = v2.uv.y - v0.uv.y
+      let det = du1 * dv2 - du2 * dv1
+      if det.abs() > 1.0e-8F {
+        let inv = 1.0F / det
+        let sdir = (e1.scale(dv2) - e2.scale(dv1)).scale(inv)
+        let tdir = (e2.scale(du1) - e1.scale(du2)).scale(inv)
+        tan1[i0] = tan1[i0] + sdir
+        tan1[i1] = tan1[i1] + sdir
+        tan1[i2] = tan1[i2] + sdir
+        tan2[i0] = tan2[i0] + tdir
+        tan2[i1] = tan2[i1] + tdir
+        tan2[i2] = tan2[i2] + tdir
+      }
+    }
+    k = k + 3
+  }
+  let out : Array[@moonmath.Vec4] = Array(capacity=n)
+  for i in 0..<n {
+    let nrm = self.vertices[i].normal.normalize_or(@moonmath.Vec3::unit_y())
+    let t = tan1[i]
+    let ortho = (t - nrm.scale(nrm.dot(t))).normalize_or(
+      @moonmath.Vec3::unit_x(),
+    )
+    let w = if nrm.cross(t).dot(tan2[i]) < 0.0F { -1.0F } else { 1.0F }
+    out.push(@moonmath.Vec4::new(ortho.x, ortho.y, ortho.z, w))
+  }
+  out
+}
+
+///|
+/// Triangle-level ray hit in local mesh space.
+#derive(Eq, @debug.Debug)
+pub(all) struct TriHit {
+  t : Float
+  triangle : Int32
+  u : Float
+  v : Float
+  normal : @moonmath.Vec3
+}
+
+///|
+/// Nearest Möller–Trumbore ray-triangle intersection against this mesh.
+pub fn Mesh::pick_triangle(
+  self : Mesh,
+  ray : @moonmath.Ray3,
+  max_t~ : Float = 1000.0F,
+) -> TriHit? {
+  let mut best_t = max_t
+  let mut best : TriHit? = None
+  let mut tri = 0
+  let mut k = 0
+  while k + 2 < self.indices.length() {
+    let p0 = self.vertices[self.indices[k].to_int()].position
+    let p1 = self.vertices[self.indices[k + 1].to_int()].position
+    let p2 = self.vertices[self.indices[k + 2].to_int()].position
+    let e1 = p1 - p0
+    let e2 = p2 - p0
+    let h = ray.direction.cross(e2)
+    let a = e1.dot(h)
+    if a.abs() > 1.0e-7F {
+      let f = 1.0F / a
+      let s = ray.origin - p0
+      let u = f * s.dot(h)
+      if u >= 0.0F && u <= 1.0F {
+        let q = s.cross(e1)
+        let v = f * ray.direction.dot(q)
+        if v >= 0.0F && u + v <= 1.0F {
+          let t = f * e2.dot(q)
+          if t > 1.0e-5F && t < best_t {
+            best_t = t
+            let nrm = e1.cross(e2).normalize_or(@moonmath.Vec3::unit_y())
+            best = Some({ t, triangle: tri, u, v, normal: nrm, })
+          }
+        }
+      }
+    }
+    tri = tri + 1
+    k = k + 3
+  }
+  best
+}
+
+///|
 /// Axis-aligned cube centred at the origin.
 pub fn Mesh::cube(size~ : Float = 1.0F) -> Mesh {
   let h = size * 0.5F
@@ -235,238 +337,4 @@ pub fn Mesh::uv_sphere(
     }
   }
   Mesh::new(verts, idx)
-}
-
-///|
-/// Local TRS transform.
-#derive(Eq, @debug.Debug)
-pub(all) struct Transform {
-  position : @moonmath.Vec3
-  rotation : @moonmath.Quat
-  scale : @moonmath.Vec3
-}
-
-///|
-/// Identity TRS transform.
-pub fn Transform::identity() -> Transform {
-  {
-    position: @moonmath.Vec3::zero(),
-    rotation: @moonmath.Quat::identity(),
-    scale: @moonmath.Vec3::one(),
-  }
-}
-
-///|
-/// Transform with only a translation and unit rotation and scale.
-pub fn Transform::from_translation(position : @moonmath.Vec3) -> Transform {
-  {
-    position,
-    rotation: @moonmath.Quat::identity(),
-    scale: @moonmath.Vec3::one(),
-  }
-}
-
-///|
-/// Converts the TRS transform into a 4×4 matrix.
-pub fn Transform::to_mat4(self : Transform) -> @moonmath.Mat4 {
-  @moonmath.Affine3::from_trs(
-    @moonmath.Trs::new(self.position, self.rotation, self.scale),
-  ).to_mat4()
-}
-
-///|
-/// A node in the 3D scene graph.
-#derive(Eq, @debug.Debug)
-pub(all) struct SceneNode {
-  id : Int32
-  name : String
-  parent : Int32?
-  mut transform : Transform
-  mut mesh : Mesh?
-  mut material_name : String
-  children : Array[Int32]
-  mut visible : Bool
-}
-
-///|
-/// Hierarchical 3D scene graph with BVH spatial index for culling and picking.
-pub struct Scene {
-  nodes : Array[SceneNode]
-  materials : @material.MaterialRegistry
-}
-
-///|
-/// Creates an empty scene with a default PBR material registered.
-pub fn Scene::new() -> Scene {
-  let materials = @material.MaterialRegistry::new()
-  materials.register("default", @material.PbrMaterial::new())
-  { nodes: [], materials, }
-}
-
-///|
-/// Adds a node under an optional parent and returns its id; a parent must name an earlier id.
-pub fn Scene::add_node(
-  self : Scene,
-  name : String,
-  parent? : Int32,
-  transform~ : Transform = Transform::identity(),
-  mesh? : Mesh,
-  material_name~ : String = "default",
-  visible~ : Bool = true,
-) -> Int32 {
-  let id = self.nodes.length()
-  let node : SceneNode = {
-    id,
-    name,
-    parent,
-    transform,
-    mesh,
-    material_name,
-    children: [],
-    visible,
-  }
-  self.nodes.push(node)
-  match parent {
-    Some(pid) => if pid >= 0 && pid < id { self.nodes[pid].children.push(id) }
-    None => ()
-  }
-  id
-}
-
-///|
-/// World matrix of a node, composing every parent's local transform.
-pub fn Scene::world_transform(self : Scene, id : Int32) -> @moonmath.Mat4 {
-  if id < 0 || id >= self.nodes.length() {
-    return @moonmath.Mat4::identity()
-  }
-  let node = self.nodes[id]
-  let local_m = node.transform.to_mat4()
-  match node.parent {
-    Some(pid) => self.world_transform(pid) * local_m
-    None => local_m
-  }
-}
-
-///|
-/// World-space AABB of a node's mesh, or None for nodes without geometry.
-pub fn Scene::world_bounds(self : Scene, id : Int32) -> @moonmath.Aabb3? {
-  if id < 0 || id >= self.nodes.length() {
-    return None
-  }
-  match self.nodes[id].mesh {
-    Some(m) => Some(m.bounds.transform(self.world_transform(id)))
-    None => None
-  }
-}
-
-///|
-/// Builds a Bvh3 over the world bounds of every visible mesh node.
-pub fn Scene::build_bvh(self : Scene) -> @spatial.Bvh3[Int32] {
-  let entries : Array[(@moonmath.Aabb3, Int32)] = []
-  for i = 0; i < self.nodes.length(); i = i + 1 {
-    if self.nodes[i].visible {
-      match self.world_bounds(i) {
-        Some(b) => entries.push((b, i))
-        None => ()
-      }
-    }
-  }
-  @spatial.Bvh3::build(entries)
-}
-
-///|
-/// Return IDs of visible mesh nodes whose world bounds intersect the camera frustum.
-pub fn Scene::visible_nodes(
-  self : Scene,
-  frustum : @moonmath.Frustum,
-) -> Array[Int32] {
-  let bvh = self.build_bvh()
-  let candidates = match bvh.bounds() {
-    Some(b) => bvh.query_aabb(b)
-    None => []
-  }
-  let out : Array[Int32] = []
-  for id in candidates {
-    match self.world_bounds(id) {
-      Some(wb) => if frustum.intersects_aabb(wb) { out.push(id) }
-      None => ()
-    }
-  }
-  out
-}
-
-///|
-/// Ray-cast against visible scene node bounds, sorted nearest-first.
-pub fn Scene::pick_ray(
-  self : Scene,
-  ray : @moonmath.Ray3,
-  max_t~ : Float = 1000.0F,
-) -> Array[(Float, Int32)] {
-  self.build_bvh().query_ray(ray, max_t~)
-}
-
-///|
-/// Export a moonsurf Pass3D surface specification from this scene and camera.
-pub fn Scene::to_pass3d(
-  _self : Scene,
-  id : String,
-  viewport : @moonmath.Rect,
-  camera : @camera.Camera,
-  clear_color~ : @moonrgba.Color = @moonrgba.Color::rgb(18, 22, 30),
-  scene_tag~ : String = "moon3d",
-) -> @spec.Pass3D {
-  @spec.Pass3D::new(
-    id,
-    viewport,
-    clear_color~,
-    view=camera.view_matrix(),
-    proj=camera.projection_matrix(),
-    scene_tag~,
-  )
-}
-
-///|
-/// Decoupled asset payload returned by glTF or custom scene loaders.
-pub struct SceneAsset {
-  meshes : Array[(String, Mesh)]
-  materials : Array[(String, &@material.Material)]
-}
-
-///|
-/// Creates a loader result from named meshes and named materials.
-pub fn SceneAsset::new(
-  meshes~ : Array[(String, Mesh)] = [],
-  materials~ : Array[(String, &@material.Material)] = [],
-) -> SceneAsset {
-  { meshes, materials, }
-}
-
-///|
-/// Open seam for external asset loaders (e.g. moongltf).
-pub(open) trait SceneLoader {
-  fn load_asset(Self, source : String) -> SceneAsset raise
-}
-
-///|
-/// Populate a scene from any SceneLoader implementation.
-pub fn Scene::load_with(
-  self : Scene,
-  loader : &SceneLoader,
-  source : String,
-) -> Array[Int32] raise {
-  let asset = loader.load_asset(source)
-  for pair in asset.materials {
-    self.materials.register(pair.0, pair.1)
-  }
-  let ids : Array[Int32] = []
-  for i = 0; i < asset.meshes.length(); i = i + 1 {
-    let (name, mesh) = asset.meshes[i]
-    let mat_name = if i < asset.materials.length() {
-      asset.materials[i].0
-    } else {
-      "default"
-    }
-    ids.push(self.add_node(name, mesh~, material_name=mat_name))
-  }
-  ids
 }

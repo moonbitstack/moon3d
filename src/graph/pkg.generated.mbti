@@ -1,0 +1,68 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moon3d/graph"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CompiledGraph {
+  order : Array[PassId]
+  culled_passes : Int32
+  physical_slots : Array[Int32]
+  transient_count : Int32
+  alias_count : Int32
+}
+
+pub struct FrameGraph {
+  resources : Array[ResourceDesc]
+  // private fields
+}
+pub fn FrameGraph::add_pass(Self, String, (PassBuilder) -> Unit, keep_alive? : Bool, node? : &RenderNode) -> PassId
+pub fn FrameGraph::compile(Self) -> CompiledGraph raise
+pub fn FrameGraph::create_resource(Self, ResourceDesc) -> ResourceId
+pub fn FrameGraph::execute(Self, CompiledGraph) -> Unit
+pub fn FrameGraph::new() -> Self
+pub fn FrameGraph::pass_name(Self, PassId) -> String
+
+pub struct PassBuilder {
+  reads : Array[ResourceId]
+  writes : Array[ResourceId]
+}
+pub fn PassBuilder::new() -> Self
+pub fn PassBuilder::read(Self, ResourceId) -> Unit
+pub fn PassBuilder::write(Self, ResourceId) -> Unit
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct PassId {
+  index : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ResourceDesc {
+  name : String
+  width : Int32
+  height : Int32
+  format_tag : String
+  external : Bool
+}
+pub fn ResourceDesc::external(String, Int32, Int32, format_tag? : String) -> Self
+pub fn ResourceDesc::transient(String, Int32, Int32, format_tag? : String) -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct ResourceId {
+  index : Int32
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait RenderNode {
+  fn pass_name(Self) -> String
+  fn execute(Self) -> Unit
+}

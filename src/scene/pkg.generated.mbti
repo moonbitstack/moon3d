@@ -5,15 +5,13 @@ import {
   "moonbitlang/core/debug",
   "moonbitstack/moon3d/camera",
   "moonbitstack/moon3d/material",
-  "moonbitstack/moongltf",
   "moonbitstack/moonmath",
   "moonbitstack/moonmath/spatial",
   "moonbitstack/moonrgba",
-  "moonbitstack/moonsurf/spec",
 }
 
 // Values
-pub fn mesh_from_gltf(@moongltf.Gltf, Int32) -> Mesh raise
+pub fn mesh_from_gltf(@moonbitstack/moongltf/spec.Gltf, Int32) -> Mesh raise
 
 // Errors
 
@@ -25,14 +23,31 @@ pub fn GltfSceneLoader::new() -> Self
 pub fn GltfSceneLoader::register(Self, String, Bytes) -> Unit
 pub impl SceneLoader for GltfSceneLoader
 
+pub struct HiZBuffer {
+  width : Int32
+  height : Int32
+  levels : Array[Array[Float]]
+}
+pub fn HiZBuffer::build(Int32, Int32, Array[Float]) -> Self
+pub fn HiZBuffer::is_occluded(Self, Float, Float, Float, Float, Float) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LodGroup {
+  distances : Array[Float]
+}
+pub fn LodGroup::new(Array[Float]) -> Self
+pub fn LodGroup::select(Self, Float) -> Int32
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Mesh {
   vertices : Array[Vertex3D]
   indices : Array[UInt16]
   bounds : @moonmath.Aabb3
 }
+pub fn Mesh::compute_tangents(Self) -> Array[@moonmath.Vec4]
 pub fn Mesh::cube(size? : Float) -> Self
 pub fn Mesh::new(Array[Vertex3D], Array[UInt16]) -> Self
+pub fn Mesh::pick_triangle(Self, @moonmath.Ray3, max_t? : Float) -> TriHit?
 pub fn Mesh::plane(size? : Float) -> Self
 pub fn Mesh::quad(width? : Float, height? : Float) -> Self
 pub fn Mesh::triangle_count(Self) -> Int32
@@ -45,11 +60,11 @@ pub struct Scene {
 pub fn Scene::add_node(Self, String, parent? : Int32, transform? : Transform, mesh? : Mesh, material_name? : String, visible? : Bool) -> Int32
 pub fn Scene::build_bvh(Self) -> @spatial.Bvh3[Int32]
 pub fn Scene::from_glb(BytesView) -> Self raise
-pub fn Scene::from_gltf(@moongltf.Gltf) -> Self raise
+pub fn Scene::from_gltf(@moonbitstack/moongltf/spec.Gltf) -> Self raise
 pub fn Scene::load_with(Self, &SceneLoader, String) -> Array[Int32] raise
 pub fn Scene::new() -> Self
 pub fn Scene::pick_ray(Self, @moonmath.Ray3, max_t? : Float) -> Array[(Float, Int32)]
-pub fn Scene::to_pass3d(Self, String, @moonmath.Rect, @camera.Camera, clear_color? : @moonrgba.Color, scene_tag? : String) -> @spec.Pass3D
+pub fn Scene::to_pass3d(Self, String, @moonmath.Rect, @camera.Camera, clear_color? : @moonrgba.Color, scene_tag? : String) -> @moonbitstack/moonsurf/spec.Pass3D
 pub fn Scene::visible_nodes(Self, @moonmath.Frustum) -> Array[Int32]
 pub fn Scene::world_bounds(Self, Int32) -> @moonmath.Aabb3?
 pub fn Scene::world_transform(Self, Int32) -> @moonmath.Mat4
@@ -81,6 +96,15 @@ pub(all) struct Transform {
 pub fn Transform::from_translation(@moonmath.Vec3) -> Self
 pub fn Transform::identity() -> Self
 pub fn Transform::to_mat4(Self) -> @moonmath.Mat4
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TriHit {
+  t : Float
+  triangle : Int32
+  u : Float
+  v : Float
+  normal : @moonmath.Vec3
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Vertex3D {
