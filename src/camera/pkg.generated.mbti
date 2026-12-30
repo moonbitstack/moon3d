@@ -7,6 +7,7 @@ import {
 }
 
 // Values
+pub fn oblique_clip_projection(@moonmath.Mat4, @moonmath.Vec4) -> @moonmath.Mat4
 
 // Errors
 
@@ -64,6 +65,23 @@ pub(all) enum Projection {
   PerspectiveReversedZ(fov_y~ : Float, near~ : Float)
   Orthographic(half_height~ : Float, near~ : Float, far~ : Float)
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TrackballController {
+  mut target : @moonmath.Vec3
+  mut distance : Float
+  mut orientation : @moonmath.Quat
+  mut angular_vel : @moonmath.Vec3
+  damping : Float
+  min_distance : Float
+  max_distance : Float
+}
+pub fn TrackballController::impulse(Self, @moonmath.Vec3) -> Unit
+pub fn TrackballController::new(target? : @moonmath.Vec3, distance? : Float, damping? : Float, min_distance? : Float, max_distance? : Float) -> Self
+pub fn TrackballController::rotate(Self, Float, Float) -> Unit
+pub fn TrackballController::to_camera(Self, aspect? : Float, projection? : Projection) -> Camera
+pub fn TrackballController::update(Self, Float) -> Unit
+pub fn TrackballController::zoom(Self, Float) -> Unit
 
 // Type aliases
 

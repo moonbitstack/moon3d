@@ -1,0 +1,54 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moon3d/env"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonrgba",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Atmosphere {
+  sun_direction : @moonmath.Vec3
+  sun_intensity : Float
+  rayleigh_coeff : @moonmath.Vec3
+  mie_coeff : Float
+  mie_g : Float
+  zenith_scale : Float
+}
+pub fn Atmosphere::eval_sky(Self, @moonmath.Vec3) -> @moonmath.Vec3
+pub fn Atmosphere::eval_sky_color(Self, @moonmath.Vec3) -> @moonrgba.Color
+pub fn Atmosphere::new(sun_direction? : @moonmath.Vec3, sun_intensity? : Float) -> Self
+pub fn Atmosphere::sun_transmittance(Self, Float) -> @moonmath.Vec3
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FroxelGrid {
+  width : Int32
+  height : Int32
+  depth : Int32
+  near : Float
+  far : Float
+}
+pub fn FroxelGrid::cell_index(Self, Int32, Int32, Int32) -> Int32
+pub fn FroxelGrid::new(width? : Int32, height? : Int32, depth? : Int32, near? : Float, far? : Float) -> Self
+pub fn FroxelGrid::slice_depth(Self, Int32) -> Float
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HeightFog {
+  density : Float
+  height_falloff : Float
+  base_height : Float
+  inscatter_color : @moonmath.Vec3
+}
+pub fn HeightFog::apply(Self, @moonmath.Vec3, Float, Float) -> @moonmath.Vec3
+pub fn HeightFog::new(density? : Float, height_falloff? : Float, base_height? : Float, inscatter_color? : @moonmath.Vec3) -> Self
+pub fn HeightFog::transmittance(Self, Float, Float) -> Float
+
+// Type aliases
+
+// Traits

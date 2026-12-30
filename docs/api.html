@@ -51,17 +51,25 @@
 <a class="sub" href="#moon3d-quad">quad</a>
 <a class="sub" href="#moon3d-toon">toon</a>
 <a class="sub" href="#moon3d-uv_sphere">uv_sphere</a>
+<a class="sub" href="#moon3d-renderconfig">RenderConfig</a>
 <a class="sub" href="#moon3d-renderer3d">Renderer3D</a>
+<a class="sub" href="#moon3d-renderpreset">RenderPreset</a>
 <a class="sub" href="#moon3d-renderstats">RenderStats</a>
 <a href="#camera-top">camera</a>
+<a class="sub" href="#camera-oblique_clip_projection">oblique_clip_projection</a>
 <a class="sub" href="#camera-camera">Camera</a>
 <a class="sub" href="#camera-firstpersoncontroller">FirstPersonController</a>
 <a class="sub" href="#camera-orbitcontroller">OrbitController</a>
 <a class="sub" href="#camera-projection">Projection</a>
+<a class="sub" href="#camera-trackballcontroller">TrackballController</a>
 <a href="#scene-top">scene</a>
+<a class="sub" href="#scene-batch_visible_nodes">batch_visible_nodes</a>
 <a class="sub" href="#scene-mesh_from_gltf">mesh_from_gltf</a>
+<a class="sub" href="#scene-drawbatch">DrawBatch</a>
 <a class="sub" href="#scene-gltfsceneloader">GltfSceneLoader</a>
 <a class="sub" href="#scene-hizbuffer">HiZBuffer</a>
+<a class="sub" href="#scene-indexbuffer">IndexBuffer</a>
+<a class="sub" href="#scene-largemesh">LargeMesh</a>
 <a class="sub" href="#scene-lodgroup">LodGroup</a>
 <a class="sub" href="#scene-mesh">Mesh</a>
 <a class="sub" href="#scene-scene">Scene</a>
@@ -71,15 +79,26 @@
 <a class="sub" href="#scene-transform">Transform</a>
 <a class="sub" href="#scene-trihit">TriHit</a>
 <a class="sub" href="#scene-vertex3d">Vertex3D</a>
+<a class="sub" href="#scene-vertexex">VertexEx</a>
 <a href="#material-top">material</a>
+<a class="sub" href="#material-d_charlie">d_charlie</a>
 <a class="sub" href="#material-env_brdf_approx">env_brdf_approx</a>
+<a class="sub" href="#material-evaluate_extended_pbr">evaluate_extended_pbr</a>
 <a class="sub" href="#material-evaluate_pbr">evaluate_pbr</a>
 <a class="sub" href="#material-evaluate_toon">evaluate_toon</a>
+<a class="sub" href="#material-ior_to_f0">ior_to_f0</a>
+<a class="sub" href="#material-kajiya_kay_specular">kajiya_kay_specular</a>
+<a class="sub" href="#material-matcap_uv">matcap_uv</a>
+<a class="sub" href="#material-sdf_face_shadow">sdf_face_shadow</a>
+<a class="sub" href="#material-smooth_outline_normals">smooth_outline_normals</a>
+<a class="sub" href="#material-v_smith_ggx_correlated">v_smith_ggx_correlated</a>
 <a class="sub" href="#material-custommaterial">CustomMaterial</a>
+<a class="sub" href="#material-extendedpbr">ExtendedPbr</a>
 <a class="sub" href="#material-iblenv">IblEnv</a>
 <a class="sub" href="#material-material">Material</a>
 <a class="sub" href="#material-materialregistry">MaterialRegistry</a>
 <a class="sub" href="#material-pbrmaterial">PbrMaterial</a>
+<a class="sub" href="#material-ramplut">RampLut</a>
 <a class="sub" href="#material-toonmaterial">ToonMaterial</a>
 <a href="#light-top">light</a>
 <a class="sub" href="#light-compute_csm_splits">compute_csm_splits</a>
@@ -93,9 +112,13 @@
 <a class="sub" href="#light-shadowconfig">ShadowConfig</a>
 <a class="sub" href="#light-spotlight">SpotLight</a>
 <a href="#post-top">post</a>
+<a class="sub" href="#post-dual_kawase_downsample">dual_kawase_downsample</a>
+<a class="sub" href="#post-dual_kawase_upsample">dual_kawase_upsample</a>
+<a class="sub" href="#post-gtao_horizon_factor">gtao_horizon_factor</a>
 <a class="sub" href="#post-tonemap_channel">tonemap_channel</a>
 <a class="sub" href="#post-bloompass">BloomPass</a>
 <a class="sub" href="#post-fxaapass">FxaaPass</a>
+<a class="sub" href="#post-hdrbuffer">HdrBuffer</a>
 <a class="sub" href="#post-postpass">PostPass</a>
 <a class="sub" href="#post-poststack">PostStack</a>
 <a class="sub" href="#post-tonemapoperator">ToneMapOperator</a>
@@ -109,9 +132,13 @@
 <a class="sub" href="#graph-resourcedesc">ResourceDesc</a>
 <a class="sub" href="#graph-resourceid">ResourceId</a>
 <a href="#skin-top">skin</a>
+<a class="sub" href="#skin-apply_morph_normals">apply_morph_normals</a>
+<a class="sub" href="#skin-apply_morph_positions">apply_morph_positions</a>
+<a class="sub" href="#skin-dqs_skin_normal">dqs_skin_normal</a>
 <a class="sub" href="#skin-dqs_skin_point">dqs_skin_point</a>
 <a class="sub" href="#skin-lbs_skin_point">lbs_skin_point</a>
 <a class="sub" href="#skin-dualquat">DualQuat</a>
+<a class="sub" href="#skin-morphtarget">MorphTarget</a>
 <a href="#laws-top">laws</a>
 <a class="sub" href="#laws-alias_slot_bound">alias_slot_bound</a>
 <a class="sub" href="#laws-cascade_coverage_span">cascade_coverage_span</a>
@@ -197,6 +224,25 @@
 <pre class="sig">pub let mesh_toon_wgsl : String</pre>
 <div class="doc"><p>WGSL shader for cel-shaded Toon 3D meshes with rim highlight.</p></div>
 </div>
+<div class="api-entry" id="moon3d-renderconfig">
+<h3><span class="kind struct">struct</span>RenderConfig</h3>
+<div class="doc"><p>Declarative renderer policy configuration (preset &lt; explicit overrides).</p></div>
+<pre class="sig">pub(all) struct RenderConfig {</pre>
+<ul class="variants"><li>msaa_samples : Int32</li><li>shadow_size : Int32</li><li>reversed_z : Bool</li><li>ao_enabled : Bool</li><li>taa_enabled : Bool</li><li>max_cluster_lights : Int32</li><li>tonemap : @post.ToneMapOperator</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="moon3d-renderconfig-merge">
+<h3><span class="kind method">method</span>RenderConfig::merge</h3>
+<pre class="sig">pub fn RenderConfig::merge(Self, msaa_samples? : Int32, shadow_size? : Int32, reversed_z? : Bool, ao_enabled? : Bool, taa_enabled? : Bool, max_cluster_lights? : Int32, tonemap? : @post.ToneMapOperator) -&gt; Self</pre>
+<div class="doc"><p>Merges optional explicit overrides on top of a baseline <code>RenderConfig</code>.</p></div>
+</div>
+<div class="member" id="moon3d-renderconfig-preset">
+<h3><span class="kind method">method</span>RenderConfig::preset</h3>
+<pre class="sig">pub fn RenderConfig::preset(RenderPreset) -&gt; Self</pre>
+<div class="doc"><p>Returns the baseline <code>RenderConfig</code> for a given quality preset.</p></div>
+</div>
+</div>
+</div>
 <div class="api-entry" id="moon3d-renderer3d">
 <h3><span class="kind struct">struct</span>Renderer3D</h3>
 <div class="doc"><p>Offscreen GPU 3D renderer built on <code>moonwgpu</code>.</p></div>
@@ -226,6 +272,13 @@ optionally applying a <code>PostStack</code>.</p></div>
 </div>
 </div>
 </div>
+<div class="api-entry" id="moon3d-renderpreset">
+<h3><span class="kind enum">enum</span>RenderPreset</h3>
+<div class="doc"><p>Quality preset tier for <code>RenderConfig</code>.</p></div>
+<pre class="sig">pub(all) enum RenderPreset {</pre>
+<ul class="variants"><li>Low</li><li>Medium</li><li>High</li><li>Ultra</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+</div>
 <div class="api-entry" id="moon3d-renderstats">
 <h3><span class="kind struct">struct</span>RenderStats</h3>
 <div class="doc"><p>Frame draw statistics returned by <code>Renderer3D::render</code>.</p></div>
@@ -237,6 +290,12 @@ optionally applying a <code>PostStack</code>.</p></div>
 <section class="api-pkg" id="camera-top">
 <div class="api-band"><h2>camera</h2><span class="route">moonbitstack/moon3d/camera</span></div>
 <p class="api-intro">Perspective and orthographic cameras, orbit and first-person controllers, frustum extraction and screen-space rays.</p>
+<div class="api-entry" id="camera-oblique_clip_projection">
+<h3><span class="kind">fn</span>oblique_clip_projection</h3>
+<pre class="sig">pub fn oblique_clip_projection(@moonmath.Mat4, @moonmath.Vec4) -&gt; @moonmath.Mat4</pre>
+<div class="doc"><p>Applies an oblique near clip plane (Lengyel's method) to a projection matrix.
+<code>clip_plane</code> is <code>(nx, ny, nz, d)</code> in camera space.</p></div>
+</div>
 <div class="api-entry" id="camera-camera">
 <h3><span class="kind struct">struct</span>Camera</h3>
 <div class="doc"><p>3D camera with view and projection transforms.</p></div>
@@ -372,16 +431,67 @@ optionally applying a <code>PostStack</code>.</p></div>
 <ul class="variants"><li>Perspective(fov_y~ : Float, near~ : Float, far~ : Float)</li><li>PerspectiveReversedZ(fov_y~ : Float, near~ : Float)</li><li>Orthographic(half_height~ : Float, near~ : Float, far~ : Float)</li></ul>
 <div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
 </div>
+<div class="api-entry" id="camera-trackballcontroller">
+<h3><span class="kind struct">struct</span>TrackballController</h3>
+<div class="doc"><p>Exponentially damped quaternion trackball (Arcball) camera controller.</p></div>
+<pre class="sig">pub(all) struct TrackballController {</pre>
+<ul class="variants"><li>mut target : @moonmath.Vec3</li><li>mut distance : Float</li><li>mut orientation : @moonmath.Quat</li><li>mut angular_vel : @moonmath.Vec3</li><li>damping : Float</li><li>min_distance : Float</li><li>max_distance : Float</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="camera-trackballcontroller-impulse">
+<h3><span class="kind method">method</span>TrackballController::impulse</h3>
+<pre class="sig">pub fn TrackballController::impulse(Self, @moonmath.Vec3) -&gt; Unit</pre>
+<div class="doc"><p>Injects angular velocity impulse (radians/sec) for inertial trackball spin.</p></div>
+</div>
+<div class="member" id="camera-trackballcontroller-new">
+<h3><span class="kind method">method</span>TrackballController::new</h3>
+<pre class="sig">pub fn TrackballController::new(target? : @moonmath.Vec3, distance? : Float, damping? : Float, min_distance? : Float, max_distance? : Float) -&gt; Self</pre>
+<div class="doc"><p>Creates a trackball controller orbiting <code>target</code> at <code>distance</code>.</p></div>
+</div>
+<div class="member" id="camera-trackballcontroller-rotate">
+<h3><span class="kind method">method</span>TrackballController::rotate</h3>
+<pre class="sig">pub fn TrackballController::rotate(Self, Float, Float) -&gt; Unit</pre>
+<div class="doc"><p>Rotates the trackball orientation by incremental yaw and pitch angles (radians).</p></div>
+</div>
+<div class="member" id="camera-trackballcontroller-to_camera">
+<h3><span class="kind method">method</span>TrackballController::to_camera</h3>
+<pre class="sig">pub fn TrackballController::to_camera(Self, aspect? : Float, projection? : Projection) -&gt; Camera</pre>
+<div class="doc"><p>Builds a <code>Camera</code> from the current trackball state.</p></div>
+</div>
+<div class="member" id="camera-trackballcontroller-update">
+<h3><span class="kind method">method</span>TrackballController::update</h3>
+<pre class="sig">pub fn TrackballController::update(Self, Float) -&gt; Unit</pre>
+<div class="doc"><p>Advances inertial damping by <code>dt</code> seconds.</p></div>
+</div>
+<div class="member" id="camera-trackballcontroller-zoom">
+<h3><span class="kind method">method</span>TrackballController::zoom</h3>
+<pre class="sig">pub fn TrackballController::zoom(Self, Float) -&gt; Unit</pre>
+<div class="doc"><p>Adjusts trackball distance clamped to <code>[min_distance, max_distance]</code>.</p></div>
+</div>
+</div>
+</div>
 </section>
 <section class="api-pkg" id="scene-top">
 <div class="api-band"><h2>scene</h2><span class="route">moonbitstack/moon3d/scene</span></div>
 <p class="api-intro">The scene graph: parented nodes, TRS transforms, mesh primitives, BVH culling and ray picking, and the glTF scene loader.</p>
+<div class="api-entry" id="scene-batch_visible_nodes">
+<h3><span class="kind">fn</span>batch_visible_nodes</h3>
+<pre class="sig">pub fn batch_visible_nodes(Scene, Array[Int32]) -&gt; Array[DrawBatch]</pre>
+<div class="doc"><p>Groups visible scene nodes with matching <code>(material_name, triangle_count)</code> into draw batches.</p></div>
+</div>
 <div class="api-entry" id="scene-mesh_from_gltf">
 <h3><span class="kind">fn</span>mesh_from_gltf</h3>
 <pre class="sig">pub fn mesh_from_gltf(@moonbitstack/moongltf/spec.Gltf, Int32) -&gt; Mesh raise</pre>
 <div class="doc"><p>Converts a glTF mesh at <code>mesh_index</code> into a <code>moon3d</code> <code>Mesh</code>, merging all
 triangle primitives, validating index bounds, and computing flat triangle
 normals when <code>NORMAL</code> is omitted.</p></div>
+</div>
+<div class="api-entry" id="scene-drawbatch">
+<h3><span class="kind struct">struct</span>DrawBatch</h3>
+<div class="doc"><p>Grouped indirect-draw batch sharing one mesh and material key.</p></div>
+<pre class="sig">pub(all) struct DrawBatch {</pre>
+<ul class="variants"><li>mesh_key : Int32</li><li>material_name : String</li><li>node_ids : Array[Int32]</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
 </div>
 <div class="api-entry" id="scene-gltfsceneloader">
 <h3><span class="kind struct">struct</span>GltfSceneLoader</h3>
@@ -419,6 +529,39 @@ registered by URI.</p></div>
 <pre class="sig">pub fn HiZBuffer::is_occluded(Self, Float, Float, Float, Float, Float) -&gt; Bool</pre>
 <div class="doc"><p>Returns true if a screen-space rectangle [u0,u1]×[v0,v1] at minimum depth <code>min_z</code>
 is strictly behind every occluder in the coarsest covering pyramid level.</p></div>
+</div>
+</div>
+</div>
+<div class="api-entry" id="scene-indexbuffer">
+<h3><span class="kind enum">enum</span>IndexBuffer</h3>
+<div class="doc"><p>Large-mesh index container supporting both 16-bit and 32-bit (&gt;65,535 vertices) meshes.</p></div>
+<pre class="sig">pub(all) enum IndexBuffer {</pre>
+<ul class="variants"><li>U16(Array[UInt16])</li><li>U32(Array[UInt32])</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="scene-indexbuffer-len">
+<h3><span class="kind method">method</span>IndexBuffer::len</h3>
+<pre class="sig">pub fn IndexBuffer::len(Self) -&gt; Int32</pre>
+<div class="doc"><p>Number of indices in the buffer.</p></div>
+</div>
+</div>
+</div>
+<div class="api-entry" id="scene-largemesh">
+<h3><span class="kind struct">struct</span>LargeMesh</h3>
+<div class="doc"><p>Large indexed triangle mesh supporting &gt;65,535 vertices via <code>IndexBuffer::U32</code>.</p></div>
+<pre class="sig">pub(all) struct LargeMesh {</pre>
+<ul class="variants"><li>vertices : Array[VertexEx]</li><li>indices : IndexBuffer</li><li>bounds : @moonmath.Aabb3</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="scene-largemesh-new">
+<h3><span class="kind method">method</span>LargeMesh::new</h3>
+<pre class="sig">pub fn LargeMesh::new(Array[VertexEx], IndexBuffer) -&gt; Self</pre>
+<div class="doc"><p>Creates a <code>LargeMesh</code> and computes its local AABB.</p></div>
+</div>
+<div class="member" id="scene-largemesh-triangle_count">
+<h3><span class="kind method">method</span>LargeMesh::triangle_count</h3>
+<pre class="sig">pub fn LargeMesh::triangle_count(Self) -&gt; Int32</pre>
+<div class="doc"><p>Number of triangles in the <code>LargeMesh</code>.</p></div>
 </div>
 </div>
 </div>
@@ -625,14 +768,38 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 </div>
 </div>
 </div>
+<div class="api-entry" id="scene-vertexex">
+<h3><span class="kind struct">struct</span>VertexEx</h3>
+<div class="doc"><p>Extended vertex carrying tangent (XYZ + handedness), secondary UV, and vertex colour.</p></div>
+<pre class="sig">pub(all) struct VertexEx {</pre>
+<ul class="variants"><li>base : Vertex3D</li><li>tangent : @moonmath.Vec4</li><li>uv1 : @moonmath.Vec2</li><li>color : @moonmath.Vec4</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="scene-vertexex-new">
+<h3><span class="kind method">method</span>VertexEx::new</h3>
+<pre class="sig">pub fn VertexEx::new(Vertex3D, tangent? : @moonmath.Vec4, uv1? : @moonmath.Vec2, color? : @moonmath.Vec4) -&gt; Self</pre>
+<div class="doc"><p>Creates an extended vertex with sensible defaults for tangent, uv1, and white colour.</p></div>
+</div>
+</div>
+</div>
 </section>
 <section class="api-pkg" id="material-top">
 <div class="api-band"><h2>material</h2><span class="route">moonbitstack/moon3d/material</span></div>
 <p class="api-intro">The open Material trait, metallic-roughness PBR, cel-shaded Toon, custom closures and the name registry.</p>
+<div class="api-entry" id="material-d_charlie">
+<h3><span class="kind">fn</span>d_charlie</h3>
+<pre class="sig">pub fn d_charlie(Float, Float) -&gt; Float</pre>
+<div class="doc"><p>Charlie sheen normal distribution function (Conty &amp; Kulla 2017).</p></div>
+</div>
 <div class="api-entry" id="material-env_brdf_approx">
 <h3><span class="kind">fn</span>env_brdf_approx</h3>
 <pre class="sig">pub fn env_brdf_approx(Float, Float) -&gt; (Float, Float)</pre>
 <div class="doc"><p>Analytical Split-Sum environment BRDF approximation returning <code>(scale, bias)</code>.</p></div>
+</div>
+<div class="api-entry" id="material-evaluate_extended_pbr">
+<h3><span class="kind">fn</span>evaluate_extended_pbr</h3>
+<pre class="sig">pub fn evaluate_extended_pbr(ExtendedPbr, @moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -&gt; @moonrgba.Color</pre>
+<div class="doc"><p>Evaluates the multi-lobe extended PBR model in linear RGB.</p></div>
 </div>
 <div class="api-entry" id="material-evaluate_pbr">
 <h3><span class="kind">fn</span>evaluate_pbr</h3>
@@ -643,6 +810,38 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 <h3><span class="kind">fn</span>evaluate_toon</h3>
 <pre class="sig">pub fn evaluate_toon(ToonMaterial, @moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -&gt; @moonrgba.Color</pre>
 <div class="doc"><p>Evaluates the quantised Toon ramp with rim highlight for one surface point and light.</p></div>
+</div>
+<div class="api-entry" id="material-ior_to_f0">
+<h3><span class="kind">fn</span>ior_to_f0</h3>
+<pre class="sig">pub fn ior_to_f0(Float) -&gt; Float</pre>
+<div class="doc"><p>Evaluates the dielectric F0 reflectance from index of refraction <code>ior</code>.</p></div>
+</div>
+<div class="api-entry" id="material-kajiya_kay_specular">
+<h3><span class="kind">fn</span>kajiya_kay_specular</h3>
+<pre class="sig">pub fn kajiya_kay_specular(@moonmath.Vec3, @moonmath.Vec3, Float) -&gt; Float</pre>
+<div class="doc"><p>Evaluates the Kajiya–Kay anisotropic hair specular highlight term.</p></div>
+</div>
+<div class="api-entry" id="material-matcap_uv">
+<h3><span class="kind">fn</span>matcap_uv</h3>
+<pre class="sig">pub fn matcap_uv(@moonmath.Vec3) -&gt; @moonmath.Vec2</pre>
+<div class="doc"><p>Computes view-space MatCap UV coordinates in <code>[0, 1]^2</code> from a view-space normal.</p></div>
+</div>
+<div class="api-entry" id="material-sdf_face_shadow">
+<h3><span class="kind">fn</span>sdf_face_shadow</h3>
+<pre class="sig">pub fn sdf_face_shadow(@moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, Float, softness? : Float) -&gt; Float</pre>
+<div class="doc"><p>Evaluates a smooth SDF facial shadow factor in <code>[0, 1]</code> from head forward/right vectors
+and horizontal light direction, eliminating harsh shadow-map seams across the nose.</p></div>
+</div>
+<div class="api-entry" id="material-smooth_outline_normals">
+<h3><span class="kind">fn</span>smooth_outline_normals</h3>
+<pre class="sig">pub fn smooth_outline_normals(Array[@moonmath.Vec3], Array[@moonmath.Vec3], eps? : Float) -&gt; Array[@moonmath.Vec3]</pre>
+<div class="doc"><p>Computes vertex-averaged smooth outline normals for crack-free inverted-hull outlines.
+Vertices sharing the same position (within <code>eps</code>) receive the averaged unit normal.</p></div>
+</div>
+<div class="api-entry" id="material-v_smith_ggx_correlated">
+<h3><span class="kind">fn</span>v_smith_ggx_correlated</h3>
+<pre class="sig">pub fn v_smith_ggx_correlated(Float, Float, Float) -&gt; Float</pre>
+<div class="doc"><p>Height-correlated Smith-GGX visibility term <code>V = G / (4 * ndv * ndl)</code>.</p></div>
 </div>
 <div class="api-entry" id="material-custommaterial">
 <h3><span class="kind struct">struct</span>CustomMaterial</h3>
@@ -655,6 +854,21 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 <h3><span class="kind method">method</span>CustomMaterial::new</h3>
 <pre class="sig">pub fn CustomMaterial::new(String, @moonrgba.Color, FixedArray[Float], (@moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -&gt; @moonrgba.Color) -&gt; Self</pre>
 <div class="doc"><p>Creates a custom material from a name, base colour, uniform floats and a shading closure.</p></div>
+</div>
+</div>
+</div>
+<div class="api-entry" id="material-extendedpbr">
+<h3><span class="kind struct">struct</span>ExtendedPbr</h3>
+<div class="doc"><p>Filament-class multi-lobe physical material extending base metallic-roughness PBR
+with clearcoat, transmission/IOR, sheen, anisotropy, subsurface scattering, and unlit mode.</p></div>
+<pre class="sig">pub(all) struct ExtendedPbr {</pre>
+<ul class="variants"><li>base : PbrMaterial</li><li>clearcoat : Float</li><li>clearcoat_roughness : Float</li><li>transmission : Float</li><li>ior : Float</li><li>sheen_color : @moonrgba.Color</li><li>sheen_roughness : Float</li><li>anisotropy : Float</li><li>subsurface : Float</li><li>emissive_strength : Float</li><li>unlit : Bool</li></ul>
+<div class="doc"><p>The type implements <code>Material</code>, and derives <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="material-extendedpbr-new">
+<h3><span class="kind method">method</span>ExtendedPbr::new</h3>
+<pre class="sig">pub fn ExtendedPbr::new(base? : PbrMaterial, clearcoat? : Float, clearcoat_roughness? : Float, transmission? : Float, ior? : Float, sheen_color? : @moonrgba.Color, sheen_roughness? : Float, anisotropy? : Float, subsurface? : Float, emissive_strength? : Float, unlit? : Bool) -&gt; Self</pre>
+<div class="doc"><p>Creates an extended PBR material with safe physical parameter clamping.</p></div>
 </div>
 </div>
 </div>
@@ -727,6 +941,25 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 <h3><span class="kind method">method</span>PbrMaterial::new</h3>
 <pre class="sig">pub fn PbrMaterial::new(albedo? : @moonrgba.Color, metallic? : Float, roughness? : Float, emissive? : @moonrgba.Color, ao? : Float) -&gt; Self</pre>
 <div class="doc"><p>Creates a PBR material; roughness is clamped to 0.04..1 and metallic and ao to 0..1.</p></div>
+</div>
+</div>
+</div>
+<div class="api-entry" id="material-ramplut">
+<h3><span class="kind struct">struct</span>RampLut</h3>
+<div class="doc"><p>1D colour ramp lookup table for stylised NPR toon shading.</p></div>
+<pre class="sig">pub(all) struct RampLut {</pre>
+<ul class="variants"><li>samples : Array[@moonmath.Vec3]</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="material-ramplut-new">
+<h3><span class="kind method">method</span>RampLut::new</h3>
+<pre class="sig">pub fn RampLut::new(Array[@moonmath.Vec3]) -&gt; Self</pre>
+<div class="doc"><p>Creates a stepped cel ramp LUT from an ordered list of linear RGB stops.</p></div>
+</div>
+<div class="member" id="material-ramplut-sample">
+<h3><span class="kind method">method</span>RampLut::sample</h3>
+<pre class="sig">pub fn RampLut::sample(Self, Float) -&gt; @moonmath.Vec3</pre>
+<div class="doc"><p>Samples the ramp linearly at <code>t</code> clamped to <code>[0, 1]</code>.</p></div>
 </div>
 </div>
 </div>
@@ -897,6 +1130,21 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 <section class="api-pkg" id="post-top">
 <div class="api-band"><h2>post</h2><span class="route">moonbitstack/moon3d/post</span></div>
 <p class="api-intro">Ordered post-processing passes over RGBA8 buffers: bloom, tone mapping (Reinhard, ACES, AgX, Khronos PBR Neutral) and FXAA.</p>
+<div class="api-entry" id="post-dual_kawase_downsample">
+<h3><span class="kind">fn</span>dual_kawase_downsample</h3>
+<pre class="sig">pub fn dual_kawase_downsample(HdrBuffer) -&gt; HdrBuffer</pre>
+<div class="doc"><p>Dual-Kawase 5-tap half-resolution downsample pass over linear HDR pixels.</p></div>
+</div>
+<div class="api-entry" id="post-dual_kawase_upsample">
+<h3><span class="kind">fn</span>dual_kawase_upsample</h3>
+<pre class="sig">pub fn dual_kawase_upsample(HdrBuffer, Int32, Int32) -&gt; HdrBuffer</pre>
+<div class="doc"><p>Dual-Kawase tent-filter upsample pass doubling buffer dimensions.</p></div>
+</div>
+<div class="api-entry" id="post-gtao_horizon_factor">
+<h3><span class="kind">fn</span>gtao_horizon_factor</h3>
+<pre class="sig">pub fn gtao_horizon_factor(Float, Array[Float], Float) -&gt; Float</pre>
+<div class="doc"><p>Simple ground-truth ambient occlusion horizon estimator returning visibility in <code>[0, 1]</code>.</p></div>
+</div>
 <div class="api-entry" id="post-tonemap_channel">
 <h3><span class="kind">fn</span>tonemap_channel</h3>
 <pre class="sig">pub fn tonemap_channel(Float, ToneMapOperator) -&gt; Float</pre>
@@ -927,6 +1175,34 @@ converting PBR materials, meshes, and the node transform hierarchy.</p></div>
 <h3><span class="kind method">method</span>FxaaPass::new</h3>
 <pre class="sig">pub fn FxaaPass::new(edge_threshold? : Float) -&gt; Self</pre>
 <div class="doc"><p>Creates an FXAA pass blending pixels along luma edges below <code>edge_threshold</code>.</p></div>
+</div>
+</div>
+</div>
+<div class="api-entry" id="post-hdrbuffer">
+<h3><span class="kind struct">struct</span>HdrBuffer</h3>
+<div class="doc"><p>Linear float HDR framebuffer (RGBA32F CPU reference matching GPU <code>Rgba16float</code>).</p></div>
+<pre class="sig">pub struct HdrBuffer {</pre>
+<ul class="variants"><li>width : Int32</li><li>height : Int32</li><li>pixels : Array[Float]</li></ul>
+<div class="members">
+<div class="member" id="post-hdrbuffer-get_pixel">
+<h3><span class="kind method">method</span>HdrBuffer::get_pixel</h3>
+<pre class="sig">pub fn HdrBuffer::get_pixel(Self, Int32, Int32) -&gt; (Float, Float, Float, Float)</pre>
+<div class="doc"><p>Reads one linear HDR RGBA pixel at <code>(x, y)</code> with edge clamping.</p></div>
+</div>
+<div class="member" id="post-hdrbuffer-new">
+<h3><span class="kind method">method</span>HdrBuffer::new</h3>
+<pre class="sig">pub fn HdrBuffer::new(Int32, Int32) -&gt; Self</pre>
+<div class="doc"><p>Creates an HDR buffer initialised to zero radiance.</p></div>
+</div>
+<div class="member" id="post-hdrbuffer-set_pixel">
+<h3><span class="kind method">method</span>HdrBuffer::set_pixel</h3>
+<pre class="sig">pub fn HdrBuffer::set_pixel(Self, Int32, Int32, Float, Float, Float, Float) -&gt; Unit</pre>
+<div class="doc"><p>Writes one linear HDR RGBA pixel at <code>(x, y)</code>.</p></div>
+</div>
+<div class="member" id="post-hdrbuffer-tonemap_to_rgba8">
+<h3><span class="kind method">method</span>HdrBuffer::tonemap_to_rgba8</h3>
+<pre class="sig">pub fn HdrBuffer::tonemap_to_rgba8(Self, ToneMapOperator, exposure? : Float) -&gt; Bytes</pre>
+<div class="doc"><p>Resolves an HDR linear buffer to tightly-packed RGBA8 using exposure and <code>ToneMapOperator</code>.</p></div>
 </div>
 </div>
 </div>
@@ -1101,6 +1377,21 @@ and greedy lifetime-interval graph coloring for transient resource aliasing.</p>
 <section class="api-pkg" id="skin-top">
 <div class="api-band"><h2>skin</h2><span class="route">moonbitstack/moon3d/skin</span></div>
 <p class="api-intro">Linear blend skinning (LBS) and volume-preserving dual quaternion skinning (DQS).</p>
+<div class="api-entry" id="skin-apply_morph_normals">
+<h3><span class="kind">fn</span>apply_morph_normals</h3>
+<pre class="sig">pub fn apply_morph_normals(Array[@moonmath.Vec3], Array[MorphTarget], Array[Float]) -&gt; Array[@moonmath.Vec3]</pre>
+<div class="doc"><p>Evaluates weighted BlendShape morph deformation onto unit vertex normals.</p></div>
+</div>
+<div class="api-entry" id="skin-apply_morph_positions">
+<h3><span class="kind">fn</span>apply_morph_positions</h3>
+<pre class="sig">pub fn apply_morph_positions(Array[@moonmath.Vec3], Array[MorphTarget], Array[Float]) -&gt; Array[@moonmath.Vec3]</pre>
+<div class="doc"><p>Evaluates weighted BlendShape morph deformation onto a base vertex position array.</p></div>
+</div>
+<div class="api-entry" id="skin-dqs_skin_normal">
+<h3><span class="kind">fn</span>dqs_skin_normal</h3>
+<pre class="sig">pub fn dqs_skin_normal(@moonmath.Vec3, Array[DualQuat], FixedArray[Int32], FixedArray[Float]) -&gt; @moonmath.Vec3</pre>
+<div class="doc"><p>Transforms a vertex normal using Dual Quaternion Skinning (DQS).</p></div>
+</div>
 <div class="api-entry" id="skin-dqs_skin_point">
 <h3><span class="kind">fn</span>dqs_skin_point</h3>
 <pre class="sig">pub fn dqs_skin_point(@moonmath.Vec3, Array[DualQuat], FixedArray[Int32], FixedArray[Float]) -&gt; @moonmath.Vec3</pre>
@@ -1132,6 +1423,20 @@ and greedy lifetime-interval graph coloring for transient resource aliasing.</p>
 <h3><span class="kind method">method</span>DualQuat::transform_point</h3>
 <pre class="sig">pub fn DualQuat::transform_point(Self, @moonmath.Vec3) -&gt; @moonmath.Vec3</pre>
 <div class="doc"><p>Transforms a 3D point using this unit dual quaternion.</p></div>
+</div>
+</div>
+</div>
+<div class="api-entry" id="skin-morphtarget">
+<h3><span class="kind struct">struct</span>MorphTarget</h3>
+<div class="doc"><p>Sparse/dense vertex morph target (BlendShape) delta arrays.</p></div>
+<pre class="sig">pub(all) struct MorphTarget {</pre>
+<ul class="variants"><li>name : String</li><li>position_deltas : Array[@moonmath.Vec3]</li><li>normal_deltas : Array[@moonmath.Vec3]</li></ul>
+<div class="doc"><p>The type derives <code>Eq</code>, <code>Debug</code>.</p></div>
+<div class="members">
+<div class="member" id="skin-morphtarget-new">
+<h3><span class="kind method">method</span>MorphTarget::new</h3>
+<pre class="sig">pub fn MorphTarget::new(String, Array[@moonmath.Vec3], normal_deltas? : Array[@moonmath.Vec3]) -&gt; Self</pre>
+<div class="doc"><p>Creates a named morph target from per-vertex position deltas and optional normal deltas.</p></div>
 </div>
 </div>
 </div>

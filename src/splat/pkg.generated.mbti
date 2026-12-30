@@ -1,0 +1,60 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moon3d/splat"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonrgba",
+}
+
+// Values
+pub fn covariance_3d(@moonmath.Vec3, @moonmath.Quat) -> (Float, Float, Float, Float, Float, Float)
+
+pub fn depth_to_sort_key(Float) -> UInt32
+
+pub fn project_and_sort(SplatCloud, @moonmath.Mat4, Float, Float, Float, Float, near? : Float) -> Array[ProjectedSplat]
+
+pub fn radix_sort_keys(Array[UInt32]) -> Array[Int32]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Gaussian {
+  position : @moonmath.Vec3
+  scale : @moonmath.Vec3
+  rotation : @moonmath.Quat
+  opacity : Float
+  sh_dc : @moonmath.Vec3
+}
+pub fn Gaussian::dc_color(Self) -> @moonmath.Vec3
+pub fn Gaussian::new(@moonmath.Vec3, scale? : @moonmath.Vec3, rotation? : @moonmath.Quat, opacity? : Float, sh_dc? : @moonmath.Vec3) -> Self
+pub fn Gaussian::rgba(Self) -> @moonrgba.Color
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ProjectedSplat {
+  index : Int32
+  screen_x : Float
+  screen_y : Float
+  view_depth : Float
+  conic_a : Float
+  conic_b : Float
+  conic_c : Float
+  radius_px : Float
+  opacity : Float
+  color : @moonmath.Vec3
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SplatCloud {
+  gaussians : Array[Gaussian]
+  bounds : @moonmath.Aabb3
+}
+pub fn SplatCloud::from_splat_bytes(BytesView) -> Self
+pub fn SplatCloud::len(Self) -> Int32
+pub fn SplatCloud::new(Array[Gaussian]) -> Self
+pub fn SplatCloud::to_splat_bytes(Self) -> Bytes
+
+// Type aliases
+
+// Traits

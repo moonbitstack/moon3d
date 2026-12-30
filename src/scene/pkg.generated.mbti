@@ -11,11 +11,20 @@ import {
 }
 
 // Values
+pub fn batch_visible_nodes(Scene, Array[Int32]) -> Array[DrawBatch]
+
 pub fn mesh_from_gltf(@moonbitstack/moongltf/spec.Gltf, Int32) -> Mesh raise
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct DrawBatch {
+  mesh_key : Int32
+  material_name : String
+  node_ids : Array[Int32]
+}
+
 pub struct GltfSceneLoader {
   sources : Map[String, Bytes]
 }
@@ -30,6 +39,22 @@ pub struct HiZBuffer {
 }
 pub fn HiZBuffer::build(Int32, Int32, Array[Float]) -> Self
 pub fn HiZBuffer::is_occluded(Self, Float, Float, Float, Float, Float) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum IndexBuffer {
+  U16(Array[UInt16])
+  U32(Array[UInt32])
+}
+pub fn IndexBuffer::len(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LargeMesh {
+  vertices : Array[VertexEx]
+  indices : IndexBuffer
+  bounds : @moonmath.Aabb3
+}
+pub fn LargeMesh::new(Array[VertexEx], IndexBuffer) -> Self
+pub fn LargeMesh::triangle_count(Self) -> Int32
 
 #derive(Eq, @debug.Debug)
 pub(all) struct LodGroup {
@@ -113,6 +138,15 @@ pub(all) struct Vertex3D {
   uv : @moonmath.Vec2
 }
 pub fn Vertex3D::new(@moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec2) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VertexEx {
+  base : Vertex3D
+  tangent : @moonmath.Vec4
+  uv1 : @moonmath.Vec2
+  color : @moonmath.Vec4
+}
+pub fn VertexEx::new(Vertex3D, tangent? : @moonmath.Vec4, uv1? : @moonmath.Vec2, color? : @moonmath.Vec4) -> Self
 
 // Type aliases
 

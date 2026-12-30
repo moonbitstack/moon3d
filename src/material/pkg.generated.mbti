@@ -8,11 +8,27 @@ import {
 }
 
 // Values
+pub fn d_charlie(Float, Float) -> Float
+
 pub fn env_brdf_approx(Float, Float) -> (Float, Float)
+
+pub fn evaluate_extended_pbr(ExtendedPbr, @moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -> @moonrgba.Color
 
 pub fn evaluate_pbr(PbrMaterial, @moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -> @moonrgba.Color
 
 pub fn evaluate_toon(ToonMaterial, @moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -> @moonrgba.Color
+
+pub fn ior_to_f0(Float) -> Float
+
+pub fn kajiya_kay_specular(@moonmath.Vec3, @moonmath.Vec3, Float) -> Float
+
+pub fn matcap_uv(@moonmath.Vec3) -> @moonmath.Vec2
+
+pub fn sdf_face_shadow(@moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, Float, softness? : Float) -> Float
+
+pub fn smooth_outline_normals(Array[@moonmath.Vec3], Array[@moonmath.Vec3], eps? : Float) -> Array[@moonmath.Vec3]
+
+pub fn v_smith_ggx_correlated(Float, Float, Float) -> Float
 
 // Errors
 
@@ -25,6 +41,23 @@ pub struct CustomMaterial {
 }
 pub fn CustomMaterial::new(String, @moonrgba.Color, FixedArray[Float], (@moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, @moonrgba.Color) -> @moonrgba.Color) -> Self
 pub impl Material for CustomMaterial
+
+#derive(@debug.Debug)
+pub(all) struct ExtendedPbr {
+  base : PbrMaterial
+  clearcoat : Float
+  clearcoat_roughness : Float
+  transmission : Float
+  ior : Float
+  sheen_color : @moonrgba.Color
+  sheen_roughness : Float
+  anisotropy : Float
+  subsurface : Float
+  emissive_strength : Float
+  unlit : Bool
+}
+pub fn ExtendedPbr::new(base? : PbrMaterial, clearcoat? : Float, clearcoat_roughness? : Float, transmission? : Float, ior? : Float, sheen_color? : @moonrgba.Color, sheen_roughness? : Float, anisotropy? : Float, subsurface? : Float, emissive_strength? : Float, unlit? : Bool) -> Self
+pub impl Material for ExtendedPbr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct IblEnv {
@@ -53,6 +86,13 @@ pub(all) struct PbrMaterial {
 }
 pub fn PbrMaterial::new(albedo? : @moonrgba.Color, metallic? : Float, roughness? : Float, emissive? : @moonrgba.Color, ao? : Float) -> Self
 pub impl Material for PbrMaterial
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RampLut {
+  samples : Array[@moonmath.Vec3]
+}
+pub fn RampLut::new(Array[@moonmath.Vec3]) -> Self
+pub fn RampLut::sample(Self, Float) -> @moonmath.Vec3
 
 #derive(@debug.Debug)
 pub(all) struct ToonMaterial {

@@ -1,0 +1,65 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moon3d/gizmo"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonrgba",
+}
+
+// Values
+pub fn drag_rotate(GizmoAxis, @moonmath.Vec3, @moonmath.Vec3) -> @moonmath.Quat
+
+pub fn drag_scale(GizmoAxis, Float, Float) -> @moonmath.Vec3
+
+pub fn gizmo_axis_vec(GizmoAxis) -> @moonmath.Vec3
+
+pub fn wboit_weight(Float, Float) -> Float
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum GizmoAxis {
+  None
+  X
+  Y
+  Z
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GizmoMode {
+  Translate
+  Rotate
+  Scale
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TransformGizmo {
+  mut origin : @moonmath.Vec3
+  size : Float
+  mode : GizmoMode
+  mut active_axis : GizmoAxis
+}
+pub fn TransformGizmo::drag_translate(Self, GizmoAxis, @moonmath.Ray3, @moonmath.Ray3) -> @moonmath.Vec3
+pub fn TransformGizmo::new(origin? : @moonmath.Vec3, size? : Float, mode? : GizmoMode) -> Self
+pub fn TransformGizmo::pick_axis(Self, @moonmath.Ray3, threshold? : Float) -> GizmoAxis
+
+pub struct WboitBuffer {
+  width : Int32
+  height : Int32
+  accum_r : Array[Float]
+  accum_g : Array[Float]
+  accum_b : Array[Float]
+  accum_a : Array[Float]
+  revealage : Array[Float]
+}
+pub fn WboitBuffer::clear(Self) -> Unit
+pub fn WboitBuffer::new(Int32, Int32) -> Self
+pub fn WboitBuffer::resolve(Self, Int32, Int32, @moonmath.Vec3) -> @moonmath.Vec3
+pub fn WboitBuffer::resolve_color(Self, Int32, Int32, @moonmath.Vec3) -> @moonrgba.Color
+pub fn WboitBuffer::splat(Self, Int32, Int32, @moonmath.Vec3, Float, Float) -> Unit
+
+// Type aliases
+
+// Traits

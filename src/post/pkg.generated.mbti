@@ -6,6 +6,12 @@ import {
 }
 
 // Values
+pub fn dual_kawase_downsample(HdrBuffer) -> HdrBuffer
+
+pub fn dual_kawase_upsample(HdrBuffer, Int32, Int32) -> HdrBuffer
+
+pub fn gtao_horizon_factor(Float, Array[Float], Float) -> Float
+
 pub fn tonemap_channel(Float, ToneMapOperator) -> Float
 
 // Errors
@@ -25,6 +31,16 @@ pub(all) struct FxaaPass {
 }
 pub fn FxaaPass::new(edge_threshold? : Float) -> Self
 pub impl PostPass for FxaaPass
+
+pub struct HdrBuffer {
+  width : Int32
+  height : Int32
+  pixels : Array[Float]
+}
+pub fn HdrBuffer::get_pixel(Self, Int32, Int32) -> (Float, Float, Float, Float)
+pub fn HdrBuffer::new(Int32, Int32) -> Self
+pub fn HdrBuffer::set_pixel(Self, Int32, Int32, Float, Float, Float, Float) -> Unit
+pub fn HdrBuffer::tonemap_to_rgba8(Self, ToneMapOperator, exposure? : Float) -> Bytes
 
 pub struct PostStack {
   passes : Array[&PostPass]

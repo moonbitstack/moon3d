@@ -7,6 +7,12 @@ import {
 }
 
 // Values
+pub fn apply_morph_normals(Array[@moonmath.Vec3], Array[MorphTarget], Array[Float]) -> Array[@moonmath.Vec3]
+
+pub fn apply_morph_positions(Array[@moonmath.Vec3], Array[MorphTarget], Array[Float]) -> Array[@moonmath.Vec3]
+
+pub fn dqs_skin_normal(@moonmath.Vec3, Array[DualQuat], FixedArray[Int32], FixedArray[Float]) -> @moonmath.Vec3
+
 pub fn dqs_skin_point(@moonmath.Vec3, Array[DualQuat], FixedArray[Int32], FixedArray[Float]) -> @moonmath.Vec3
 
 pub fn lbs_skin_point(@moonmath.Vec3, Array[@moonmath.Mat4], FixedArray[Int32], FixedArray[Float]) -> @moonmath.Vec3
@@ -22,6 +28,14 @@ pub(all) struct DualQuat {
 pub fn DualQuat::from_rt(@moonmath.Quat, @moonmath.Vec3) -> Self
 pub fn DualQuat::identity() -> Self
 pub fn DualQuat::transform_point(Self, @moonmath.Vec3) -> @moonmath.Vec3
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MorphTarget {
+  name : String
+  position_deltas : Array[@moonmath.Vec3]
+  normal_deltas : Array[@moonmath.Vec3]
+}
+pub fn MorphTarget::new(String, Array[@moonmath.Vec3], normal_deltas? : Array[@moonmath.Vec3]) -> Self
 
 // Type aliases
 

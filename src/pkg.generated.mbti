@@ -45,6 +45,27 @@ pub fn uv_sphere(radius? : Float, stacks? : Int32, slices? : Int32) -> @scene.Me
 
 // Types and methods
 #derive(Eq, @debug.Debug)
+pub(all) struct RenderConfig {
+  msaa_samples : Int32
+  shadow_size : Int32
+  reversed_z : Bool
+  ao_enabled : Bool
+  taa_enabled : Bool
+  max_cluster_lights : Int32
+  tonemap : @post.ToneMapOperator
+}
+pub fn RenderConfig::merge(Self, msaa_samples? : Int32, shadow_size? : Int32, reversed_z? : Bool, ao_enabled? : Bool, taa_enabled? : Bool, max_cluster_lights? : Int32, tonemap? : @post.ToneMapOperator) -> Self
+pub fn RenderConfig::preset(RenderPreset) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RenderPreset {
+  Low
+  Medium
+  High
+  Ultra
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct RenderStats {
   draws : Int32
   triangles : Int32
