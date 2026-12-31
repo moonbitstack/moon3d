@@ -1,6 +1,6 @@
 name = "moonbitstack/moon3d"
 
-version = "0.3.2"
+version = "0.4.0"
 
 readme = "README.md"
 
@@ -32,12 +32,12 @@ description = "3D scene graph, camera, PBR/toon materials, cascaded lights, post
 source = "src"
 
 import {
-  "moonbitstack/moonimage@0.5.0",
-  "moonbitstack/moonknob@0.5.0",
-  "moonbitstack/moonmath@0.6.0",
-  "moonbitstack/moonnaga@0.3.0",
+  "moonbitstack/moonimage@0.5.2",
+  "moonbitstack/moonknob@0.5.1",
+  "moonbitstack/moonmath@0.6.2",
+  "moonbitstack/moonnaga@0.4.0",
   "moonbitstack/moonrgba@0.4.0",
-  "moonbitstack/moonsurf@0.3.0",
-  "moonbitstack/moonwgpu@0.4.0",
-  "moonbitstack/moongltf@0.3.0",
+  "moonbitstack/moonsurf@0.4.0",
+  "moonbitstack/moonwgpu@0.5.0",
+  "moonbitstack/moongltf@0.4.0",
 }
